@@ -329,6 +329,8 @@
             <div class="group-head"><span class="group-icon accent-cyan"><svg class="icon"><use href="#i-layers"/></svg></span><h3>Local changes &amp; commits</h3></div>
             <ul class="check-list">
               <li><strong>Staged / unstaged tree</strong> — stage, unstage, commit and amend from one focused view; tree or flat list.</li>
+              <li><strong>Keyboard staging</strong> — <kbd>Cmd A</kbd> checks every file in both sections; <kbd>Cmd Enter</kbd> stages checked unstaged files, focuses Commit subject from Staged, or commits when a subject exists. Checkmarks stay on files moved to Staged.</li>
+              <li><strong>Rex-style Push dialog</strong> — <kbd>Cmd K</kbd> previews commits to push, changed files and a highlighted side-by-side diff; <kbd>Cmd Shift K</kbd> opens it with Force push enabled. Push tags checkbox with All / Current Branch dropdown.</li>
               <li><strong>Changelists</strong> — create, rename and move files between client-side changelists.</li>
               <li><strong>File actions</strong> — show diff, diff in new tab, jump to source, rollback, delete, add to VCS, shelf, copy / create patch, refresh.</li>
               <li><strong>Commit composer</strong> — message, amend toggle, identity and committer details; recent-message history.</li>
@@ -350,8 +352,10 @@
             <ul class="check-list">
               <li><strong>Multi-repo tabs</strong> — open many repositories in one window; duplicate paths reuse the tab; per-tab state survives switching.</li>
               <li><strong>Session restore</strong> — open tabs and active repo are saved and restored on next launch, and <code>coco</code> with no arguments restores them.</li>
-              <li><strong>Settings at <kbd>Cmd+,</kbd></strong> — sidebar, detail pane, files on right, side-by-side diffs, intro animation, numeric border radius / panel gap, sidebar sections, copy behaviour, zoom.</li>
+              <li><strong>Rex-style Settings at <kbd>Cmd+,</kbd></strong> — two-pane window with searchable categories (General, Appearance, Theme, Fonts, Sidebar, History, Clipboard, Developer), grouped cards, shared dropdowns and immediate persistence.</li>
               <li><strong>Text zoom</strong> — <kbd>Cmd +</kbd>, <kbd>Cmd −</kbd>, <kbd>Cmd 0</kbd> rescale the entire interface.</li>
+              <li><strong>Horizontal diff scroll</strong> — <kbd>Shift</kbd> + mouse wheel scrolls side-by-side and unified diffs horizontally without changing vertical position.</li>
+              <li><strong>View toggle</strong> — <kbd>Cmd L</kbd> flips between All Commits and Local Changes.</li>
               <li><strong>Intro splash</strong> — a 2.6s cherry-in-space launch animation that skips itself with Reduce Motion or the Settings toggle.</li>
             </ul>
           </div>
@@ -364,6 +368,11 @@
           <div><kbd>Esc</kbd><span>close window / dialog</span></div>
           <div><kbd>Cmd ,</kbd><span>settings</span></div>
           <div><kbd>Cmd Q</kbd><span>safe quit check</span></div>
+          <div><kbd>Cmd L</kbd><span>All Commits ↔ Local Changes</span></div>
+          <div><kbd>Cmd K</kbd><span>push dialog</span></div>
+          <div><kbd>Cmd Shift K</kbd><span>force push</span></div>
+          <div><kbd>Cmd Enter</kbd><span>stage / focus / commit</span></div>
+          <div><kbd>Shift</kbd> + <kbd>wheel</kbd><span>horizontal diff scroll</span></div>
         </div>
       </div>
     </section>
@@ -386,6 +395,18 @@
               <li><span class="keys"><kbd>Cmd W</kbd></span><span>Dismiss a toast or the Settings overlay</span></li>
               <li><span class="keys"><kbd>Cmd +</kbd> <kbd>Cmd −</kbd> <kbd>Cmd 0</kbd></span><span>Zoom the whole interface in, out or reset</span></li>
               <li><span class="keys"><kbd>Esc</kbd></span><span>Close Settings, modal dialogs and transient overlays</span></li>
+            </ul>
+          </article>
+
+          <article class="keymap-card reveal">
+            <h3>Local changes, push &amp; view toggle</h3>
+            <ul>
+              <li><span class="keys"><kbd>Cmd A</kbd></span><span>Check every file in both Unstaged and Staged</span></li>
+              <li><span class="keys"><kbd>Cmd Enter</kbd></span><span>Stage checked unstaged files · focus Commit subject from Staged · commit with subject present</span></li>
+              <li><span class="keys"><kbd>Cmd L</kbd></span><span>Toggle All Commits ↔ Local Changes (Ctrl+L stays vim pane navigation)</span></li>
+              <li><span class="keys"><kbd>Cmd K</kbd></span><span>Open Push Commits with commit messages, changed files and highlighted diff preview</span></li>
+              <li><span class="keys"><kbd>Cmd Shift K</kbd></span><span>Open Push Commits with Force push enabled</span></li>
+              <li><span class="keys"><kbd>Shift</kbd> + <kbd>wheel</kbd></span><span>Scroll diffs and push preview horizontally without scrolling vertically</span></li>
             </ul>
           </article>
 
@@ -473,6 +494,7 @@
           <h2>Pick your channel.<br>Restart to update.</h2>
           <p class="section-lead">Coco ships two GitHub Releases streams. Production follows tagged releases; Preview follows every build from <code>master</code>. Both are built by CI on macOS and carry a machine-readable update manifest.</p>
           <ul class="check-list updates-list">
+            <li><strong>Rex-style Settings window</strong> — two-pane layout with searchable sidebar categories (General, Appearance, Theme, Fonts, Sidebar, History, Clipboard, Developer), grouped cards and shared dropdown components. <kbd>Cmd F</kbd> searches; <kbd>Esc</kbd> clears then closes.</li>
             <li><strong>Channel selector in Settings</strong> — switch between Production and Preview at any time; the app moves itself to the selected stream.</li>
             <li><strong>Update automatically</strong> — checks shortly after launch, then every six hours, and downloads in the background while you work.</li>
             <li><strong>Verified before install</strong> — HTTPS download, SHA-256 + size check, bundle identifier / version / channel / commit validation.</li>
@@ -481,17 +503,32 @@
           </ul>
         </div>
         <div class="reveal">
-          <div class="settings-mock" aria-label="Illustration of the Coco Settings update panel">
-            <div class="mock-title"><span>Settings</span><span class="mock-x">×</span></div>
-            <div class="mock-section">Appearance</div>
-            <div class="mock-row"><span>Side-by-side diffs</span><span class="toggle on"></span></div>
-            <div class="mock-section">Updates</div>
-            <div class="mock-row"><span>Installed version</span><span class="mock-value">0.1.0 · Preview (c4e9a1b2)</span></div>
-            <div class="mock-row"><span>Update channel</span><span class="segmented"><button type="button" aria-pressed="false">Production</button><button class="on" type="button" aria-pressed="true">Preview</button></span></div>
-            <p class="mock-hint">Preview follows master builds; Production uses tagged releases.</p>
-            <div class="mock-row"><span>Update automatically</span><span class="toggle on"></span></div>
-            <div class="mock-status"><span class="status-dot"></span><span>Update <code>0.1.0-preview.42</code> is ready.</span></div>
-            <div class="mock-actions"><span class="mock-btn ghost">Check for updates</span><span class="mock-btn primary">Restart &amp; update</span></div>
+          <div class="settings-mock settings-mock-rex" aria-label="Illustration of the Rex-style Coco Settings two-pane window">
+            <aside class="mock-sidebar">
+              <div class="mock-search">Search settings</div>
+              <div class="mock-nav on"><span class="mock-nav-dot accent-cyan"></span><span>General</span></div>
+              <div class="mock-nav"><span class="mock-nav-dot accent-rose"></span><span>Appearance</span></div>
+              <div class="mock-nav"><span class="mock-nav-dot accent-violet"></span><span>Theme</span></div>
+              <div class="mock-nav"><span class="mock-nav-dot accent-amber"></span><span>Fonts</span></div>
+              <div class="mock-nav"><span class="mock-nav-dot accent-cyan"></span><span>Sidebar</span></div>
+              <div class="mock-nav"><span class="mock-nav-dot accent-rose"></span><span>History</span></div>
+              <div class="mock-nav"><span class="mock-nav-dot accent-violet"></span><span>Clipboard</span></div>
+              <div class="mock-nav"><span class="mock-nav-dot accent-amber"></span><span>Developer</span></div>
+              <div class="mock-sidebar-foot"><span>Git Client 0.1.0</span><span>Esc to close</span></div>
+            </aside>
+            <div class="mock-main">
+              <div class="mock-title"><span>General</span><span class="mock-x">×</span></div>
+              <div class="mock-section">Updates</div>
+              <div class="mock-row"><span>Installed version</span><span class="mock-value">0.1.0 · Preview (c4e9a1b2)</span></div>
+              <div class="mock-row"><span>Update channel</span><span class="segmented"><button type="button" aria-pressed="false">Production</button><button class="on" type="button" aria-pressed="true">Preview</button></span></div>
+              <p class="mock-hint">Preview follows master builds; Production uses tagged releases.</p>
+              <div class="mock-row"><span>Update automatically</span><span class="toggle on"></span></div>
+              <div class="mock-status"><span class="status-dot"></span><span>Update <code>0.1.0-preview.42</code> is ready.</span></div>
+              <div class="mock-section">Layout</div>
+              <div class="mock-row"><span>Show sidebar</span><span class="toggle on"></span></div>
+              <div class="mock-row"><span>Side-by-side diffs</span><span class="toggle on"></span></div>
+              <div class="mock-actions"><span class="mock-btn ghost">Check for updates</span><span class="mock-btn primary">Restart &amp; update</span></div>
+            </div>
           </div>
           <div class="pipeline-mini">
             <div class="pipe"><span class="pipe-tag">push master</span><strong>Preview</strong><span>rolling prerelease</span></div>
@@ -650,7 +687,7 @@
             </details>
             <details>
               <summary>Where are settings stored?</summary>
-              <p>In <code>~/.config/gitclient/config</code> (or <code>$XDG_CONFIG_HOME/gitclient/config</code>, or <code>$GITCLIENT_CONFIG</code>). Keys include <code>update-channel</code>, <code>auto-update</code>, <code>splash</code>, <code>sidebar</code>, <code>diff-view</code>, <code>font-zoom</code> and panel sizes. Changes in the Settings panel are saved immediately.</p>
+              <p>In <code>~/.config/coco/config</code> (or <code>$XDG_CONFIG_HOME/coco/config</code>, or <code>$COCO_CONFIG</code> / legacy <code>$GITCLIENT_CONFIG</code>). Keys include <code>update-channel</code>, <code>auto-update</code>, <code>splash</code>, <code>sidebar</code>, <code>diff-view</code>, <code>font-zoom</code>, <code>ui-font</code>, <code>mono-font</code>, <code>theme</code> and panel sizes. Changes in the Settings panel are saved immediately.</p>
             </details>
             <details>
               <summary>Why can’t Coco write to /Applications?</summary>

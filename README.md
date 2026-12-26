@@ -19,12 +19,20 @@ python3 -m http.server 8080
 Files:
 
 - `index.html` — landing page content
-- `styles.css` — theme and responsive layout
-- `app.js` — tabs, lightbox, copy buttons, public download manifest check, dark/light theme toggle
 - `styles.css` — dark theme + automatic/system light theme (`prefers-color-scheme`) with header sun/moon toggle saved to `localStorage` (`coco-theme`)
+- `app.js` — tabs, lightbox, copy buttons, public download manifest check, dark/light theme toggle
 - `downloads/` — public production/preview zip archives and `manifest.json`
 - `scripts/publish-download.py` — update a channel archive + manifest from a built zip
 - `assets/` — logo, favicons, app screenshots, commit-graph guide images
+
+## Feature docs
+
+- Keyboard navigation is maintained in `index.html` (`#keyboard`), including
+  Local Changes/Push shortcuts (`Cmd A`, `Cmd Enter`, `Cmd K`, `Cmd Shift K`,
+  `Cmd L`) and `Shift + wheel` horizontal diff scrolling.
+- Settings is shown as the Rex-style two-pane window: searchable sidebar
+  categories (General, Appearance, Theme, Fonts, Sidebar, History, Clipboard,
+  Developer) plus grouped cards and shared dropdowns.
 
 ## Deployment
 

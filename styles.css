@@ -256,6 +256,15 @@ h1 { font-size: clamp(2.6rem, 5.4vw, 4.4rem); line-height: 1.03; letter-spacing:
 .updates-grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); gap: 54px; align-items: center; }
 .updates-list { margin-top: 22px; }
 .settings-mock { background: linear-gradient(180deg, #232326, #1d1e21); border: 1px solid #3a3b40; border-radius: 14px; padding: 14px 16px 16px; font-size: 0.84rem; color: #e4e6e8; box-shadow: 0 32px 70px -30px rgba(0, 0, 0, 0.9); max-width: 430px; margin-left: auto; }
+.settings-mock-rex { display: flex; padding: 0; max-width: 500px; overflow: hidden; }
+.mock-sidebar { flex: none; width: 148px; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; background: #191c1f; border-right: 1px solid #32353a; }
+.mock-search { margin-bottom: 8px; padding: 6px 8px; border-radius: 7px; border: 1px solid #3b3f45; background: #23272b; color: #7f8790; font-size: 0.68rem; }
+.mock-nav { display: flex; align-items: center; gap: 7px; padding: 6px 7px; border-radius: 6px; color: #aab0b7; font-size: 0.71rem; }
+.mock-nav.on { background: #2a3446; color: #fff; font-weight: 600; }
+.mock-nav-dot { width: 7px; height: 7px; border-radius: 2px; flex: none; }
+.mock-sidebar-foot { margin-top: auto; padding-top: 10px; display: flex; flex-direction: column; gap: 2px; color: #6f7780; font-size: 0.58rem; }
+.mock-main { flex: 1; min-width: 0; padding: 12px 14px 14px; }
+.settings-mock-rex .mock-title { padding: 0 0 6px; }
 .mock-title { display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: #fff; padding-bottom: 8px; }
 .mock-x { color: #9da3a6; font-size: 1.05rem; }
 .mock-section { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: #8a9196; padding: 12px 4px 4px; }
@@ -392,6 +401,8 @@ details p { margin: 0 0 16px; color: var(--muted); font-size: 0.87rem; }
   .card-wide { grid-column: span 2; }
   .updates-grid, .cli-grid, .download-card, .architecture { grid-template-columns: 1fr; gap: 32px; }
   .settings-mock, .pipeline-mini { margin-left: 0; }
+  .settings-mock-rex { max-width: 100%; }
+  .mock-sidebar { width: 124px; }
   .workflow-cards { grid-template-columns: 1fr; }
   .chip-a { left: 8px; }
   .chip-b { right: 8px; }
