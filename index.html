@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitClient — native Git for macOS, at native speed</title>
+  <meta name="description" content="GitClient is a fast native macOS Git client built in Rust + GPUI: WebStorm-class commit graph, Fork-style workflow, multi-repo tabs, conflict resolver, coco CLI, and preview/production auto-updates.">
+  <meta name="theme-color" content="#0b0d14">
+  <meta property="og:title" content="GitClient — native Git for macOS">
+  <meta property="og:description" content="1.53M commits. First frame in under half a second. A Rust + GPUI Git client with graph, diffs, rewrites, coco CLI and verified auto-updates.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/shot-graph.png">
+  <meta property="og:url" content="https://nsdhso.github.io/git_client_website/">
+  <link rel="canonical" href="https://nsdhso.github.io/git_client_website/">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-12H12l1-8Z"/></symbol>
+    <symbol id="i-graph" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="12" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="17" cy="8" r="2.2"/><circle cx="17" cy="16" r="2.2"/><path d="M6 7.2v2.6M6 14.2v2.6M8.2 6.2 14.8 7.7M8.2 13 14.8 15M8.2 11.4 15.5 8.9M17 10.2v3.6"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8.3A7 7 0 0 1 19 10M17.9 15.7A7 7 0 0 1 5 14"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 5-6 4.3-11.3 7.2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.2 15.2 4.8 4.8"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7 14h10"/></symbol>
+    <symbol id="i-tabs" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M3 11h18M7 4h10"/></symbol>
+    <symbol id="i-merge" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M6 7.2v9.6M6 11c2 0 2.6 1.2 4.2 1.2H15.8"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="GitClient home">
+        <img src="assets/logo.png" alt="" width="34" height="34">
+        <span class="brand-name">GitClient</span>
+        <span class="brand-tag">coco</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#graph">Graph</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#updates">Updates</a>
+        <a href="#cli">CLI</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#download">Download</a>
+        <a class="nav-cta" href="https://github.com/NsdHSO/git_client" target="_blank" rel="noopener">
+          <svg class="icon"><use href="#i-github"/></svg> GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow reveal"><span class="dot"></span> Native macOS Git client · Rust + GPUI</p>
+          <h1 class="reveal">Git, at <span class="grad">native speed.</span></h1>
+          <p class="lead reveal">
+            GitClient is a desktop Git client built in Rust with GPUI — a WebStorm-class commit graph,
+            a Fork-style daily workflow, multi-repo tabs that power down in standby, and a built-in
+            <code>coco</code> CLI. Opens a 1.53-million-commit Linux history to its first frame in
+            <strong>under half a second</strong>.
+          </p>
+          <div class="hero-ctas reveal">
+            <a class="btn btn-primary" href="#download">
+              <svg class="icon"><use href="#i-download"/></svg> Download for macOS
+            </a>
+            <a class="btn btn-ghost" href="#features">See what makes it different <svg class="icon"><use href="#i-arrow"/></svg></a>
+          </div>
+          <ul class="hero-meta reveal" aria-label="Highlights">
+            <li>macOS 13+</li>
+            <li>Apple Silicon</li>
+            <li>Native, no Electron</li>
+            <li>Preview + Production updates</li>
+          </ul>
+        </div>
+        <div class="hero-visual reveal">
+          <div class="browser-frame">
+            <div class="browser-bar" aria-hidden="true">
+              <span class="lights"><i></i><i></i><i></i></span>
+              <span class="browser-title">GitClient — zed (forks) / master</span>
+            </div>
+            <button class="shot-button" type="button" data-lightbox="assets/shot-graph.png" data-caption="GitClient showing the commit graph, branch sidebar, badges, avatars and diff controls for the zed repository." aria-label="Enlarge screenshot of GitClient commit graph">
+              <img src="assets/shot-graph.png" alt="GitClient app window showing the zed repository commit graph with lanes, badges, avatars and toolbar actions." width="1100" height="741" fetchpriority="high">
+            </button>
+          </div>
+          <div class="float-chip chip-a"><span class="pulse"></span> 1.53M commits · first frame ~0.3s</div>
+          <div class="float-chip chip-b">Preview &amp; Production release channels</div>
+        </div>
+      </div>
+      <div class="wrap">
+        <dl class="stats reveal">
+          <div class="stat">
+            <dt>First frame on Linux-scale history</dt>
+            <dd>260–450<span>ms</span></dd>
+            <p>Release build, isolated fresh layout cache, Apple M1 Pro.</p>
+          </div>
+          <div class="stat">
+            <dt>Peak resident memory</dt>
+            <dd>~298<span>MiB</span></dd>
+            <p>Down from ~558–725 MiB before the bounded-prefix startup path.</p>
+          </div>
+          <div class="stat">
+            <dt>Layout cache load</dt>
+            <dd>22.8<span>ms</span></dd>
+            <p>Streams the exact graph layout instead of rebuilding 1.53M rows.</p>
+          </div>
+          <div class="stat">
+            <dt>Headless UI render tests</dt>
+            <dd>113</dd>
+            <p>Every flow painted through real GPUI frames in CI.</p>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- FEATURES / WHY DIFFERENT -->
+    <section id="features" class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow"><span class="dot"></span> Why GitClient is different</p>
+          <h2>Small footprint. Serious Git.</h2>
+          <p class="section-lead">Most Git GUIs are either fast and bare, or full-featured and slow. GitClient is built around one constraint: keep the UI thread free, even on repositories with millions of commits.</p>
+        </div>
+        <div class="bento">
+          <article class="card card-wide reveal">
+            <div class="card-icon accent-rose"><svg class="icon"><use href="#i-bolt"/></svg></div>
+            <h3>Built for repositories that make other clients sweat</h3>
+            <p>Startup does the minimum synchronously: open the lazy gix backend, read refs and HEAD, walk only a bounded prefix of commits, then paint. Diffs, status, avatars, layout backfill and search indexes all arrive off-thread after the first frame.</p>
+            <ul class="mini-list">
+              <li>Huge-repo detector switches to ranged mode instead of walking all history</li>
+              <li>Persistent layout cache with fingerprint invalidation</li>
+              <li>Inactive tabs cancel background work and release caches</li>
+            </ul>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon accent-violet"><svg class="icon"><use href="#i-graph"/></svg></div>
+            <h3>WebStorm-class commit graph</h3>
+            <p>Colored lanes, octopus merges, lane convergence and long-edge arrow stubs — rendered crisply on a custom canvas. Click an arrow to jump to the far endpoint of a hidden edge; walk child ↔ parent with <kbd>←</kbd> <kbd>→</kbd>.</p>
+            <a class="text-link" href="#graph">See the graph anatomy <svg class="icon"><use href="#i-arrow"/></svg></a>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon accent-cyan"><svg class="icon"><use href="#i-layers"/></svg></div>
+            <h3>Multi-repo tabs with standby mode</h3>
+            <p>Every tab keeps its own selection, scroll, history and editor state, but only the active tab renders or runs jobs. Switching tabs restores the cached layout in milliseconds. Sessions survive relaunch.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon accent-amber"><svg class="icon"><use href="#i-branch"/></svg></div>
+            <h3>Fork-style muscle memory</h3>
+            <p>Fetch / Pull / Push / Stash in the toolbar, ref tree with branches, remotes, tags, agents, stashes and submodules, rich commit and file context menus, changelists, shelving and safe confirmation dialogs.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon accent-green"><svg class="icon"><use href="#i-terminal"/></svg></div>
+            <h3><code>coco</code> CLI included</h3>
+            <p>A compiled Rust binary that behaves like <code>code .</code> for GitClient. A single Unix-socket IPC wakes the running app and adds repos as tabs — or launches it and restores your previous session.</p>
+            <a class="text-link" href="#cli">Try the commands <svg class="icon"><use href="#i-arrow"/></svg></a>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon accent-blue"><svg class="icon"><use href="#i-refresh"/></svg></div>
+            <h3>Preview &amp; Production channels</h3>
+            <p>Choose which release stream your app follows in Settings. Auto-update checks at launch and every six hours, downloads over HTTPS, verifies the archive's SHA-256 and the bundle's identity, then swaps atomically on restart.</p>
+            <a class="text-link" href="#updates">How updating works <svg class="icon"><use href="#i-arrow"/></svg></a>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon accent-violet"><svg class="icon"><use href="#i-shield"/></svg></div>
+            <h3>Pure core, testable by design</h3>
+            <p>Graph layout, conflict parsing, rewrite plans, version/channel decisions and update selection live in a zero-I/O <code>gitclient-core</code> crate. Headless GPUI render tests drive every interaction through real frames.</p>
+          </article>
+          <article class="card card-wide reveal">
+            <div class="card-icon accent-rose"><svg class="icon"><use href="#i-tabs"/></svg></div>
+            <h3>Everything in one native window</h3>
+            <p>Commit history and graph · commit details and file tree at revision · side-by-side or unified diffs · staged/unstaged local changes · merge conflict resolver · interactive rebase and history editing · avatars and branch badges · customizable intro splash, zoom and panels — all powered by one Rust process.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREENSHOT SHOWCASE -->
+    <section class="section section-alt" id="showcase">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow"><span class="dot"></span> Real app, real repositories</p>
+          <h2>Dense information, quiet interface.</h2>
+        </div>
+        <div class="showcase reveal">
+          <div class="showcase-tabs" role="tablist" aria-label="Screenshots">
+            <button class="tab is-active" type="button" role="tab" aria-selected="true" data-shot="assets/shot-graph.png" data-title="zed (forks) — commit graph, refs sidebar, avatars and diff controls" data-caption="The main workspace: branch tree, graph with colored lanes and badges, author avatars, and detail tabs for Commit, Changes and File Tree.">
+              History graph
+            </button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-shot="assets/shot-linux.png" data-title="linux (forks) — 1.53 million commits" data-caption="The Linux repository opens with the bounded first page while exact layout, worktree status, avatars and search index build in the background.">
+              Linux-scale history
+            </button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-shot="assets/graph-top.png" data-title="Graph legend fixture — long edges and octopus merges" data-caption="Raw graph rendering without annotations: long-edge arrow stubs, linear rails, an octopus merge and branch lanes converging on shared parents.">
+              Graph anatomy
+            </button>
+          </div>
+          <figure class="showcase-frame">
+            <button class="shot-button" type="button" id="showcase-shot" data-lightbox="assets/shot-graph.png" aria-label="Enlarge screenshot">
+              <img id="showcase-img" src="assets/shot-graph.png" alt="GitClient commit history graph" width="1100" height="741" loading="lazy">
+            </button>
+            <figcaption>
+              <strong id="showcase-title">zed (forks) — commit graph, refs sidebar, avatars and diff controls</strong>
+              <span id="showcase-caption">The main workspace: branch tree, graph with colored lanes and badges, author avatars, and detail tabs for Commit, Changes and File Tree.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRAPH ANATOMY -->
+    <section id="graph" class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow"><span class="dot"></span> Commit graph guide</p>
+          <h2>Every lane means something.</h2>
+          <p class="section-lead">Newest at the top, oldest at the bottom. Every dot is one commit; every line connects a commit to its direct parent. Here is how GitClient draws the hard cases — and what happens when you click them.</p>
+        </div>
+        <div class="graph-grid">
+          <article class="graph-card reveal">
+            <button class="shot-button" type="button" data-lightbox="assets/graph-octopus.png" data-caption="Octopus merge: one dot, four parents. Lane 0 continues down the mainline; three extra lanes fan right to Topic A, B and C, then all converge at the shared parent.">
+              <img src="assets/graph-octopus.png" alt="Octopus merge with four parents fanning out from one commit dot." width="1196" height="518" loading="lazy">
+            </button>
+            <div class="graph-card-body">
+              <span class="pill">Octopus merge</span>
+              <h3>One commit, three+ parents</h3>
+              <p>A single dot with a fan of diagonals to the right. Each extra parent gets its own lane; merge commit messages render in secondary gray text.</p>
+            </div>
+          </article>
+          <article class="graph-card reveal">
+            <button class="shot-button" type="button" data-lightbox="assets/graph-merge.png" data-caption="Two-parent merge: the feature lane branches right and converges back into the shared parent commit on mainline.">
+              <img src="assets/graph-merge.png" alt="Two-parent merge commit with a feature lane and convergence back to mainline." width="1300" height="436" loading="lazy">
+            </button>
+            <div class="graph-card-body">
+              <span class="pill">Merge &amp; convergence</span>
+              <h3>Branches branch and rejoin</h3>
+              <p>First parent stays in lane 0; secondary parents branch right. When lanes meet at one dot, they converge on one shared parent — not a join without a dot.</p>
+            </div>
+          </article>
+          <article class="graph-card reveal">
+            <button class="shot-button" type="button" data-lightbox="assets/graph-long-down.png" data-caption="Long-edge down-arrow stubs: each short diagonal ends in a down arrow marking where a hidden edge starts at the child commit. The parent is 30 or more rows below.">
+              <img src="assets/graph-long-down.png" alt="Long-edge down-arrow stubs starting hidden edges from child commits." width="1150" height="410" loading="lazy">
+            </button>
+            <div class="graph-card-body">
+              <span class="pill">Long-edge starts</span>
+              <h3>Down arrows mark hidden edges</h3>
+              <p>When a commit's parent is 30+ rows away, the edge becomes a stub with a down arrow at the child. It is an edge, not a branch or a commit.</p>
+            </div>
+          </article>
+          <article class="graph-card reveal">
+            <button class="shot-button" type="button" data-lightbox="assets/graph-long-up.png" data-caption="Long-edge up-arrow stubs and a shared parent: arrows point back toward children above; the parent dot collects the normal edges and both hidden long edges.">
+              <img src="assets/graph-long-up.png" alt="Up-arrow stubs at an old parent where long edges reconnect." width="1300" height="484" loading="lazy">
+            </button>
+            <div class="graph-card-body">
+              <span class="pill">Long-edge ends</span>
+              <h3>Up arrows reconnect at the parent</h3>
+              <p>At the far end, an up arrow appears one row before the parent dot. Click either arrow to open a commit window for the far endpoint, with <code>From child</code> / <code>To parent</code> chips and keyboard walking.</p>
+            </div>
+          </article>
+        </div>
+        <div class="callout reveal">
+          <div class="callout-icon"><svg class="icon"><use href="#i-keyboard"/></svg></div>
+          <div>
+            <h3>Click the arrow, not the commit.</h3>
+            <p>The main log selection stays put. A read-only commit window opens the far endpoint; <kbd>←</kbd> / <kbd>→</kbd> switch between child and parent, <kbd>Tab</kbd> moves between files and diff, <kbd>U</kbd> / <kbd>S</kbd> switch Unified and Side-by-Side, and <kbd>Esc</kbd> closes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKFLOW / FEATURES DETAIL -->
+    <section id="workflow" class="section section-alt">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow"><span class="dot"></span> The daily workflow</p>
+          <h2>From first fetch to final push.</h2>
+          <p class="section-lead">The full Git surface you expect from a serious desktop client, wired through menus, context actions and shortcuts.</p>
+        </div>
+        <div class="feature-columns">
+          <div class="feature-group reveal">
+            <div class="group-head"><span class="group-icon accent-rose"><svg class="icon"><use href="#i-graph"/></svg></span><h3>History &amp; graph</h3></div>
+            <ul class="check-list">
+              <li><strong>Refs sidebar</strong> — Branches, Remotes, Tags, Agents, Stashes, Submodules; collapsible folders; instant filter.</li>
+              <li><strong>Commit search</strong> — free-text, regex, case sensitivity, branch / user / date range, first-parent, include agent worktrees.</li>
+              <li><strong>Commit details</strong> — Message, Changes, File Tree, Commit ↔ Local, Head → Commit, Remote → Commit, branch comparisons.</li>
+              <li><strong>Diffs</strong> — unified or side-by-side, file tree navigation, line numbers, bounded rendering for huge diffs.</li>
+              <li><strong>Read-only commit windows</strong> — open any revision beside the log; walk parents, endpoints and changed files.</li>
+            </ul>
+          </div>
+          <div class="feature-group reveal">
+            <div class="group-head"><span class="group-icon accent-cyan"><svg class="icon"><use href="#i-layers"/></svg></span><h3>Local changes &amp; commits</h3></div>
+            <ul class="check-list">
+              <li><strong>Staged / unstaged tree</strong> — stage, unstage, commit and amend from one focused view; tree or flat list.</li>
+              <li><strong>Changelists</strong> — create, rename and move files between client-side changelists.</li>
+              <li><strong>File actions</strong> — show diff, diff in new tab, jump to source, rollback, delete, add to VCS, shelf, copy / create patch, refresh.</li>
+              <li><strong>Commit composer</strong> — message, amend toggle, identity and committer details; recent-message history.</li>
+              <li><strong>Clipboard</strong> — copy message, full commit info, patch, paths or revision SHA; configurable Cmd+C behaviour.</li>
+            </ul>
+          </div>
+          <div class="feature-group reveal">
+            <div class="group-head"><span class="group-icon accent-violet"><svg class="icon"><use href="#i-branch"/></svg></span><h3>Rewrites, merges &amp; remotes</h3></div>
+            <ul class="check-list">
+              <li><strong>History editing</strong> — cherry-pick, revert, reset, checkout revision, edit message, undo commit, fixup, squash into, drop commits.</li>
+              <li><strong>Interactive rebase</strong> — reorder, pick, reword, squash, fixup, drop and edit from the commit menu, with safe previews.</li>
+              <li><strong>Branch operations</strong> — checkout, new branch, new tag, fast-forward, rebase onto, merge into HEAD, pull merge, push branch, push up to here, delete.</li>
+              <li><strong>Conflict resolver</strong> — unmerged file list, per-hunk take ours / theirs, ignore hunk, manual editor, conflict stepping, continue or abort.</li>
+              <li><strong>Remotes &amp; links</strong> — Fetch / Pull / Push / Stash toolbar, stash apply / pop / drop, and open commits or files on the remote host in the browser.</li>
+            </ul>
+          </div>
+          <div class="feature-group reveal">
+            <div class="group-head"><span class="group-icon accent-amber"><svg class="icon"><use href="#i-tabs"/></svg></span><h3>Workspace &amp; comfort</h3></div>
+            <ul class="check-list">
+              <li><strong>Multi-repo tabs</strong> — open many repositories in one window; duplicate paths reuse the tab; per-tab state survives switching.</li>
+              <li><strong>Session restore</strong> — open tabs and active repo are saved and restored on next launch, and <code>coco</code> with no arguments restores them.</li>
+              <li><strong>Settings at <kbd>Cmd+,</kbd></strong> — sidebar, detail pane, files on right, side-by-side diffs, intro animation, numeric border radius / panel gap, sidebar sections, copy behaviour, zoom.</li>
+              <li><strong>Text zoom</strong> — <kbd>Cmd +</kbd>, <kbd>Cmd −</kbd>, <kbd>Cmd 0</kbd> rescale the entire interface.</li>
+              <li><strong>Intro splash</strong> — a 2.6s cherry-in-space launch animation that skips itself with Reduce Motion or the Settings toggle.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="shortcut-strip reveal">
+          <div><kbd>Enter</kbd><span>confirm / open</span></div>
+          <div><kbd>Tab</kbd><span>files ↔ diff</span></div>
+          <div><kbd>←</kbd> <kbd>→</kbd><span>child ↔ parent</span></div>
+          <div><kbd>U</kbd> <kbd>S</kbd><span>unified / split diff</span></div>
+          <div><kbd>Esc</kbd><span>close window / dialog</span></div>
+          <div><kbd>Cmd ,</kbd><span>settings</span></div>
+          <div><kbd>Cmd Q</kbd><span>safe quit check</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UPDATES -->
+    <section id="updates" class="section">
+      <div class="wrap updates-grid">
+        <div class="reveal">
+          <p class="eyebrow"><span class="dot"></span> Preview &amp; production releases</p>
+          <h2>Pick your channel.<br>Restart to update.</h2>
+          <p class="section-lead">GitClient ships two GitHub Releases streams. Production follows tagged releases; Preview follows every build from <code>master</code>. Both are built by CI on macOS and carry a machine-readable update manifest.</p>
+          <ul class="check-list updates-list">
+            <li><strong>Channel selector in Settings</strong> — switch between Production and Preview at any time; the app moves itself to the selected stream.</li>
+            <li><strong>Update automatically</strong> — checks shortly after launch, then every six hours, and downloads in the background while you work.</li>
+            <li><strong>Verified before install</strong> — HTTPS download, SHA-256 + size check, bundle identifier / version / channel / commit validation.</li>
+            <li><strong>Atomic swap</strong> — the new <code>GitClient.app</code> is staged next to the running one and swapped on restart; the old process quits and the new build opens.</li>
+            <li><strong>Manual control</strong> — turn automatic updates off and use <em>Check for updates</em>, then <em>Download &amp; update</em>, then <em>Restart &amp; update</em>.</li>
+          </ul>
+        </div>
+        <div class="reveal">
+          <div class="settings-mock" aria-label="Illustration of the GitClient Settings update panel">
+            <div class="mock-title"><span>Settings</span><span class="mock-x">×</span></div>
+            <div class="mock-section">Appearance</div>
+            <div class="mock-row"><span>Side-by-side diffs</span><span class="toggle on"></span></div>
+            <div class="mock-section">Updates</div>
+            <div class="mock-row"><span>Installed version</span><span class="mock-value">0.1.0 · Preview (c4e9a1b2)</span></div>
+            <div class="mock-row"><span>Update channel</span><span class="segmented"><button type="button" aria-pressed="false">Production</button><button class="on" type="button" aria-pressed="true">Preview</button></span></div>
+            <p class="mock-hint">Preview follows master builds; Production uses tagged releases.</p>
+            <div class="mock-row"><span>Update automatically</span><span class="toggle on"></span></div>
+            <div class="mock-status"><span class="status-dot"></span><span>Update <code>0.1.0-preview.42</code> is ready.</span></div>
+            <div class="mock-actions"><span class="mock-btn ghost">Check for updates</span><span class="mock-btn primary">Restart &amp; update</span></div>
+          </div>
+          <div class="pipeline-mini">
+            <div class="pipe"><span class="pipe-tag">push master</span><strong>Preview</strong><span>rolling prerelease</span></div>
+            <div class="pipe-arrow"><svg class="icon"><use href="#i-arrow"/></svg></div>
+            <div class="pipe"><span class="pipe-tag">tag vX.Y.Z</span><strong>Production</strong><span>stable release</span></div>
+            <div class="pipe-arrow"><svg class="icon"><use href="#i-arrow"/></svg></div>
+            <div class="pipe"><span class="pipe-tag">manifest</span><strong>Verify &amp; swap</strong><span>auto or manual</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLI -->
+    <section id="cli" class="section section-alt">
+      <div class="wrap cli-grid">
+        <div class="reveal">
+          <p class="eyebrow"><span class="dot"></span> coco CLI</p>
+          <h2>Open a repo like <code>code .</code>.</h2>
+          <p class="section-lead"><code>coco</code> is bundled inside <code>GitClient.app</code> and installed to <code>~/.local/bin/coco</code>. Run it from any repository — it finds the running app through a private Unix socket and adds the repo as a tab, or launches the app and restores your session.</p>
+          <ul class="check-list">
+            <li>Single instance — never opens a second window by accident.</li>
+            <li>Multiple paths become multiple tabs in one call.</li>
+            <li>Duplicate paths focus the existing tab instead of reopening it.</li>
+            <li>Works from terminal, scripts, editors and shell aliases.</li>
+          </ul>
+        </div>
+        <div class="terminal reveal">
+          <div class="terminal-head"><span class="lights"><i></i><i></i><i></i></span><span>coco — ~/code/my-app</span><button class="copy-btn" type="button" data-copy="coco ." aria-label="Copy command">Copy</button></div>
+          <pre><code><span class="c-prompt">$</span> coco .
+<span class="c-dim"># current repo → new tab in the running window</span>
+
+<span class="c-prompt">$</span> coco ~/code/api ~/code/web
+<span class="c-dim"># two repositories → two tabs</span>
+
+<span class="c-prompt">$</span> coco
+<span class="c-dim"># focus the running app, or restore the last session</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIPELINE / DEVELOPMENT -->
+    <section id="pipeline" class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow"><span class="dot"></span> Development process</p>
+          <h2>Green CI, signed-off artifacts, one command to release.</h2>
+          <p class="section-lead">Every change runs through formatting, clippy and the full workspace test suite. Preview and production builds share the packaging script and publish a manifest the app itself understands.</p>
+        </div>
+        <div class="workflow-cards">
+          <article class="work-card reveal">
+            <span class="step">01</span>
+            <h3>CI on every PR</h3>
+            <p>Rust toolchain from <code>rust-toolchain.toml</code>, update-module formatting gate, advisory legacy format check, <code>cargo clippy --workspace --all-targets</code>, and <code>cargo test --workspace</code>.</p>
+            <code class="work-cmd">cargo test --workspace</code>
+          </article>
+          <article class="work-card reveal">
+            <span class="step">02</span>
+            <h3>Preview on master</h3>
+            <p>Every push to <code>master</code> builds a preview bundle, uploads a PR/download artifact, and replaces the rolling <code>preview</code> prerelease with a fixed asset name and fresh manifest.</p>
+            <code class="work-cmd">0.1.0-preview.&lt;run&gt;</code>
+          </article>
+          <article class="work-card reveal">
+            <span class="step">03</span>
+            <h3>Release on tag</h3>
+            <p>Bump the workspace version, commit, then push <code>vX.Y.Z</code>. The workflow verifies tag = version, packages the app, generates the manifest and publishes a stable release.</p>
+            <code class="work-cmd">git tag v0.2.0 &amp;&amp; git push origin v0.2.0</code>
+          </article>
+        </div>
+
+        <div class="architecture reveal">
+          <div class="arch-copy">
+            <h3>One workspace, clean seams</h3>
+            <p>Rust workspace with a pure core and an impure edge, so logic is tested without a window and the UI can stay fast.</p>
+            <div class="arch-tags">
+              <span class="pill">GPUI native UI</span>
+              <span class="pill">gix + git adapters</span>
+              <span class="pill">proptest</span>
+              <span class="pill">headless render tests</span>
+            </div>
+          </div>
+          <div class="crate-stack" aria-label="Crate architecture">
+            <div class="crate crate-app"><strong>gitclient-app</strong><span>window · splash · IPC · <code>coco</code> CLI</span></div>
+            <div class="crate crate-ui"><strong>gitclient-ui</strong><span>GPUI workspace · settings · updater state</span></div>
+            <div class="crate crate-io"><strong>gitclient-adapters</strong><span>gix backend · commands · search · GitHub Releases</span></div>
+            <div class="crate crate-core"><strong>gitclient-core</strong><span>graph · conflict · rewrite plans · update selection</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD / FAQ -->
+    <section id="download" class="section section-alt">
+      <div class="wrap">
+        <div class="download-card reveal">
+          <div class="download-copy">
+            <img src="assets/logo.png" alt="" width="72" height="72" class="download-logo">
+            <h2>Try GitClient on your Mac.</h2>
+            <p>Built for macOS 13+ on Apple Silicon. Unzip, drag to <code>~/Applications</code>, and let the built-in updater keep it current.</p>
+            <p class="gk-note">First launch blocked by macOS? Builds are ad-hoc signed — clear quarantine once: <code>xattr -dr com.apple.quarantine ~/Applications/GitClient.app</code>, or use System Settings → Privacy &amp; Security → Open Anyway. In-app updates don’t need it.</p>
+            <div class="hero-ctas">
+              <a class="btn btn-primary" id="download-latest" href="https://github.com/NsdHSO/git_client/releases" target="_blank" rel="noopener">
+                <svg class="icon"><use href="#i-download"/></svg> Get the latest release
+              </a>
+              <a class="btn btn-ghost" href="https://github.com/NsdHSO/git_client" target="_blank" rel="noopener">
+                <svg class="icon"><use href="#i-github"/></svg> View source
+              </a>
+            </div>
+          </div>
+          <div class="quickstart">
+            <h3>Install from source</h3>
+            <div class="code-block">
+              <pre><code id="install-snippet">git clone https://github.com/NsdHSO/git_client.git
+cd git_client
+./scripts/package-macos-app.sh
+coco .</code></pre>
+              <button class="copy-btn" type="button" data-copy-target="#install-snippet" aria-label="Copy install commands">Copy</button>
+            </div>
+            <p class="quickstart-note">The script builds the release app, generates the icon, embeds version/channel metadata, ad-hoc signs the bundle and installs <code>GitClient.app</code> plus <code>coco</code>.</p>
+          </div>
+        </div>
+
+        <div class="download-options reveal" aria-label="Choose a download channel">
+          <article class="dl-card">
+            <div class="dl-head">
+              <span class="pill">Production</span>
+              <span class="dl-badge" id="dl-production-version">Latest stable</span>
+            </div>
+            <h3>Production build</h3>
+            <p>Tagged <code>vX.Y.Z</code> releases. Recommended for everyday use — the app follows the Production channel by default.</p>
+            <a class="btn btn-primary" id="dl-production" href="https://github.com/NsdHSO/git_client/releases/latest" target="_blank" rel="noopener">
+              <svg class="icon"><use href="#i-download"/></svg> Download production
+            </a>
+            <span class="dl-meta">macOS 13+ · Apple Silicon · ad-hoc signed</span>
+          </article>
+          <article class="dl-card dl-card-preview">
+            <div class="dl-head">
+              <span class="pill pill-preview">Preview</span>
+              <span class="dl-badge" id="dl-preview-version">Rolling build</span>
+            </div>
+            <h3>Preview build</h3>
+            <p>The latest build from <code>master</code>, replaced on every push. Pick the Preview channel in Settings to auto-update along this stream.</p>
+            <a class="btn btn-ghost" id="dl-preview" href="https://github.com/NsdHSO/git_client/releases/download/preview/GitClient-preview-macos-aarch64.zip" target="_blank" rel="noopener">
+              <svg class="icon"><use href="#i-download"/></svg> Download preview
+            </a>
+            <span class="dl-meta">Latest master build · includes <code>coco</code> CLI</span>
+          </article>
+        </div>
+        <p class="download-note reveal">Release buttons resolve to the newest assets on <a href="https://github.com/NsdHSO/git_client/releases" target="_blank" rel="noopener">GitHub Releases</a>. If the app repository is private, sign in to GitHub or build from source below.</p>
+
+        <div class="faq reveal">
+          <h3 class="faq-title">Good to know</h3>
+          <div class="faq-grid">
+            <details>
+              <summary>How does the in-app updater work?</summary>
+              <p>GitClient reads the manifest attached to the selected channel on GitHub Releases. It compares the candidate to the compiled-in build identity, downloads the archive over HTTPS, verifies SHA-256 and size, extracts and validates the bundle's identifier, version, channel and commit, then swaps the app bundle atomically and relaunches.</p>
+            </details>
+            <details>
+              <summary>Does automatic update force a restart?</summary>
+              <p>No. With <em>Update automatically</em> on, the app checks and downloads in the background and shows a banner when an update is ready. You press <em>Restart &amp; update</em> when convenient. Turn the toggle off to do every step manually.</p>
+            </details>
+            <details>
+              <summary>Where are settings stored?</summary>
+              <p>In <code>~/.config/gitclient/config</code> (or <code>$XDG_CONFIG_HOME/gitclient/config</code>, or <code>$GITCLIENT_CONFIG</code>). Keys include <code>update-channel</code>, <code>auto-update</code>, <code>splash</code>, <code>sidebar</code>, <code>diff-view</code>, <code>font-zoom</code> and panel sizes. Changes in the Settings panel are saved immediately.</p>
+            </details>
+            <details>
+              <summary>Why can’t GitClient write to /Applications?</summary>
+              <p>macOS protects <code>/Applications</code> from non-admin writes. Install to <code>~/Applications</code> (what the packaging script does) to let the app replace its own bundle. If it lives somewhere read-only, the installer reports a clear error instead of failing silently.</p>
+            </details>
+            <details>
+              <summary>Can I point the updater at another repository?</summary>
+              <p>Yes: <code>GITCLIENT_UPDATE_REPO=owner/name</code> and <code>GITCLIENT_UPDATE_API</code> override the defaults; <code>GITCLIENT_UPDATE_TOKEN</code> supplies a token for private repositories.</p>
+            </details>
+            <details>
+              <summary>macOS says “Apple could not verify GitClient”. What now?</summary>
+              <p>Builds are ad-hoc signed rather than Developer ID notarized, so a browser-downloaded copy carries the quarantine flag. Move it to <code>~/Applications</code> and run <code>xattr -dr com.apple.quarantine ~/Applications/GitClient.app</code>, or allow it in System Settings → Privacy &amp; Security → Open Anyway. The in-app updater downloads with <code>curl</code>, so updates don’t re-trigger this.</p>
+            </details>
+            <details>
+              <summary>Is there a Windows or Linux build?</summary>
+              <p>The app is packaged for macOS today. The workspace is cross-platform Rust + GPUI, and core logic has no platform dependencies; Linux parity work is tracked in the repository docs.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.png" alt="" width="26" height="26">
+        <span>GitClient</span>
+        <span class="muted">· native Git for macOS · built with Rust + GPUI</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/NsdHSO/git_client" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/NsdHSO/git_client/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/NsdHSO/git_client/actions" target="_blank" rel="noopener">Actions</a>
+        <a href="https://github.com/NsdHSO/git_client_website" target="_blank" rel="noopener">Website source</a>
+      </div>
+      <p class="footer-note">Benchmarks measured on a release build, Apple M1 Pro, against a 1,531,069-commit Linux fixture. Screenshots show the real app.</p>
+    </div>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Image preview">
+    <button class="lightbox-close" type="button" aria-label="Close preview">×</button>
+    <img id="lightbox-img" src="" alt="">
+    <p id="lightbox-caption"></p>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

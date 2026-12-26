@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <!-- App icon clip -->
+    <clipPath id="iconClip">
+      <rect x="64" y="64" width="896" height="896" rx="208"/>
+    </clipPath>
+
+    <!-- Space background -->
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070A1F"/>
+      <stop offset="0.55" stop-color="#0C0D2A"/>
+      <stop offset="1" stop-color="#150D33"/>
+    </linearGradient>
+
+    <radialGradient id="nebulaPurple" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#8B5CF6" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#6D28D9" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#6D28D9" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="nebulaTeal" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2DD4BF" stop-opacity="0.42"/>
+      <stop offset="0.6" stop-color="#0EA5E9" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#0EA5E9" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="nebulaRose" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FB7185" stop-opacity="0.26"/>
+      <stop offset="0.6" stop-color="#E11D48" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#E11D48" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Git branch lines -->
+    <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#34D399"/>
+      <stop offset="0.45" stop-color="#5EEAD4"/>
+      <stop offset="0.8" stop-color="#7DD3FC"/>
+      <stop offset="1" stop-color="#A5B4FC"/>
+    </linearGradient>
+
+    <linearGradient id="stemGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5EEAD4"/>
+      <stop offset="0.5" stop-color="#5CF2B8"/>
+      <stop offset="1" stop-color="#34D399"/>
+    </linearGradient>
+
+    <!-- Cherry body -->
+    <radialGradient id="cherryGrad" cx="0.36" cy="0.28" r="0.82" fx="0.34" fy="0.24">
+      <stop offset="0" stop-color="#FFB3C0"/>
+      <stop offset="0.18" stop-color="#FF6B85"/>
+      <stop offset="0.48" stop-color="#F43F5E"/>
+      <stop offset="0.76" stop-color="#BE123C"/>
+      <stop offset="1" stop-color="#6E0A27"/>
+    </radialGradient>
+
+    <radialGradient id="cherrySheen" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Leaf -->
+    <linearGradient id="leafGrad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#15803D"/>
+      <stop offset="0.5" stop-color="#22C55E"/>
+      <stop offset="1" stop-color="#86EFAC"/>
+    </linearGradient>
+
+    <!-- Icon rim light -->
+    <linearGradient id="rimGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.42"/>
+      <stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.14"/>
+    </linearGradient>
+
+    <filter id="lineGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+
+    <filter id="blur6" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <!-- ===== Space scene ===== -->
+  <g clip-path="url(#iconClip)">
+    <rect x="64" y="64" width="896" height="896" fill="url(#bg)"/>
+
+    <!-- Nebulae -->
+    <ellipse cx="770" cy="250" rx="360" ry="330" fill="url(#nebulaPurple)"/>
+    <ellipse cx="240" cy="790" rx="380" ry="330" fill="url(#nebulaTeal)"/>
+    <ellipse cx="505" cy="620" rx="420" ry="400" fill="url(#nebulaRose)"/>
+
+    <!-- Star field -->
+    <g fill="#FFFFFF">
+      <circle cx="146" cy="168" r="2.4" opacity="0.75"/>
+      <circle cx="226" cy="132" r="1.6" opacity="0.5"/>
+      <circle cx="318" cy="196" r="2.2" opacity="0.65"/>
+      <circle cx="392" cy="140" r="1.4" opacity="0.45"/>
+      <circle cx="486" cy="188" r="2.8" opacity="0.8"/>
+      <circle cx="568" cy="132" r="1.5" opacity="0.45"/>
+      <circle cx="662" cy="186" r="2.0" opacity="0.6"/>
+      <circle cx="748" cy="142" r="1.6" opacity="0.5"/>
+      <circle cx="836" cy="188" r="2.6" opacity="0.75"/>
+      <circle cx="886" cy="252" r="1.5" opacity="0.5"/>
+      <circle cx="170" cy="268" r="1.8" opacity="0.55"/>
+      <circle cx="128" cy="356" r="2.2" opacity="0.65"/>
+      <circle cx="880" cy="430" r="2.0" opacity="0.6"/>
+      <circle cx="834" cy="520" r="1.5" opacity="0.45"/>
+      <circle cx="908" cy="600" r="2.4" opacity="0.7"/>
+      <circle cx="140" cy="520" r="1.6" opacity="0.5"/>
+      <circle cx="112" cy="640" r="2.1" opacity="0.65"/>
+      <circle cx="168" cy="742" r="1.5" opacity="0.45"/>
+      <circle cx="248" cy="880" r="2.5" opacity="0.7"/>
+      <circle cx="336" cy="832" r="1.4" opacity="0.4"/>
+      <circle cx="426" cy="900" r="2.0" opacity="0.6"/>
+      <circle cx="604" cy="884" r="2.2" opacity="0.65"/>
+      <circle cx="696" cy="838" r="1.5" opacity="0.45"/>
+      <circle cx="780" cy="900" r="2.4" opacity="0.7"/>
+      <circle cx="868" cy="820" r="1.8" opacity="0.5"/>
+      <circle cx="902" cy="716" r="2.0" opacity="0.55"/>
+      <circle cx="812" cy="740" r="1.4" opacity="0.4"/>
+      <circle cx="700" cy="930" r="1.5" opacity="0.45"/>
+      <circle cx="300" cy="580" r="1.8" opacity="0.5"/>
+      <circle cx="196" cy="624" r="1.4" opacity="0.4"/>
+      <circle cx="746" cy="472" r="1.6" opacity="0.45"/>
+    </g>
+
+    <!-- Constellation sparkles -->
+    <g fill="#E0F2FE">
+      <path d="M286 244 l4 14 14 4 -14 4 -4 14 -4 -14 -14 -4 14 -4 z" opacity="0.7"/>
+      <path d="M774 420 l3.4 12 12 3.4 -12 3.4 -3.4 12 -3.4 -12 -12 -3.4 12 -3.4 z" opacity="0.6"/>
+      <path d="M168 852 l3 10 10 3 -10 3 -3 10 -3 -10 -10 -3 10 -3 z" opacity="0.55"/>
+      <path d="M864 696 l2.8 9.6 9.6 2.8 -9.6 2.8 -2.8 9.6 -2.8 -9.6 -9.6 -2.8 9.6 -2.8 z" opacity="0.5"/>
+    </g>
+
+    <!-- Orbit rings behind cherry -->
+    <g fill="none" transform="rotate(-24 505 612)">
+      <ellipse cx="505" cy="612" rx="330" ry="118" stroke="#A5B4FC" stroke-opacity="0.26" stroke-width="3" stroke-dasharray="2 16" stroke-linecap="round"/>
+      <ellipse cx="505" cy="612" rx="388" ry="150" stroke="#7DD3FC" stroke-opacity="0.12" stroke-width="2.5" stroke-dasharray="1.5 20" stroke-linecap="round"/>
+    </g>
+
+    <!-- ===== Git branch graph ===== -->
+    <g filter="url(#lineGlow)" fill="none" stroke-linecap="round">
+      <!-- Main branch -->
+      <path d="M 236 344 C 314 328 372 300 438 300 C 566 300 704 338 824 322"
+            stroke="url(#lineGrad)" stroke-width="22"/>
+    </g>
+
+    <!-- Branch stem descending from the fork node to the cherry -->
+    <g filter="url(#lineGlow)" fill="none" stroke-linecap="round">
+      <path d="M 654 317 C 624 319 604 334 596 374 C 588 414 572 450 532 472"
+            stroke="url(#stemGrad)" stroke-width="22"/>
+    </g>
+
+    <!-- Commit nodes on main branch -->
+    <g>
+      <circle cx="236" cy="344" r="24" fill="#062A2A"/>
+      <circle cx="236" cy="344" r="20" fill="#0B122E" stroke="#5EEAD4" stroke-width="8"/>
+      <circle cx="236" cy="344" r="7" fill="#ECFEFF"/>
+
+      <circle cx="438" cy="300" r="20" fill="#0B122E" stroke="#7DD3FC" stroke-width="8"/>
+      <circle cx="438" cy="300" r="7" fill="#ECFEFF"/>
+
+      <circle cx="654" cy="317" r="30" fill="#F43F5E" opacity="0.30" filter="url(#softGlow)"/>
+      <circle cx="654" cy="317" r="22" fill="#0B122E" stroke="#FDE68A" stroke-width="8"/>
+      <circle cx="654" cy="317" r="8" fill="#FFFBEB"/>
+
+      <circle cx="824" cy="322" r="20" fill="#0B122E" stroke="#A5B4FC" stroke-width="8"/>
+      <circle cx="824" cy="322" r="7" fill="#ECFEFF"/>
+    </g>
+
+    <!-- ===== Cherry leaf ===== -->
+    <g>
+      <path d="M 584 406 C 618 358 692 334 748 338 C 732 400 670 448 600 432 C 590 426 586 416 584 406 Z"
+            fill="url(#leafGrad)"/>
+      <path d="M 592 414 C 630 390 682 362 728 346"
+            fill="none" stroke="#DCFCE7" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 626 384 C 628 370 636 358 646 350" fill="none" stroke="#DCFCE7" stroke-opacity="0.35" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M 660 402 C 666 388 678 376 690 370" fill="none" stroke="#DCFCE7" stroke-opacity="0.35" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- ===== Cherry body ===== -->
+    <g>
+      <!-- soft outer glow -->
+      <circle cx="505" cy="616" r="160" fill="#F43F5E" opacity="0.30" filter="url(#softGlow)"/>
+
+      <!-- body -->
+      <circle cx="505" cy="616" r="156" fill="url(#cherryGrad)"/>
+
+      <!-- teal rim light from nebula -->
+      <path d="M 643 680 A 152 152 0 0 0 620 740" fill="none" stroke="#5EEAD4" stroke-opacity="0.45" stroke-width="10" stroke-linecap="round" filter="url(#blur6)"/>
+
+      <!-- specular highlights -->
+      <ellipse cx="440" cy="552" rx="62" ry="30" transform="rotate(-32 440 552)" fill="url(#cherrySheen)"/>
+      <ellipse cx="424" cy="548" rx="20" ry="9" transform="rotate(-32 424 548)" fill="#FFFFFF" opacity="0.9"/>
+      <circle cx="594" cy="706" r="14" fill="#FF8FA3" opacity="0.28" filter="url(#blur6)"/>
+
+      <!-- stem attachment dimple -->
+      <ellipse cx="529" cy="479" rx="30" ry="13" transform="rotate(-18 529 479)" fill="#6E0A27" opacity="0.75"/>
+      <ellipse cx="529" cy="473" rx="22" ry="9" transform="rotate(-18 529 473)" fill="#4C0619" opacity="0.8"/>
+    </g>
+
+    <!-- Re-draw stem tip over cherry so it seats in the dimple -->
+    <path d="M 588 414 C 578 436 568 452 532 470" fill="none" stroke="#34D399" stroke-width="22" stroke-linecap="round"/>
+    <path d="M 588 414 C 578 436 568 452 532 470" fill="none" stroke="#A7F3D0" stroke-opacity="0.55" stroke-width="7" stroke-linecap="round"/>
+
+    <!-- Tiny star glint on cherry highlight -->
+    <path d="M 414 520 l4 13 13 4 -13 4 -4 13 -4 -13 -13 -4 13 -4 z" fill="#FFFFFF" opacity="0.85"/>
+
+    <!-- Inner icon rim -->
+    <rect x="68" y="68" width="888" height="888" rx="204" fill="none" stroke="url(#rimGrad)" stroke-width="5"/>
+  </g>
+</svg>
