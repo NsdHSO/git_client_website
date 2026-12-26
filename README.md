@@ -2,6 +2,7 @@
 
 Presentation and download site for **Coco** — the native macOS Git client built in Rust + GPUI.
 
+
 - Live site: https://nsdhso.github.io/git_client_website/
 - App repository: private (`NsdHSO/git_client`)
 - Issues / access requests: https://github.com/NsdHSO/git_client_website/issues/new
