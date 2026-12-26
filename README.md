@@ -27,5 +27,5 @@ Files:
 `.github/workflows/pages.yml` deploys the repository root with GitHub Pages
 Actions on every push to `master` (staging into `_site/` before upload).
 
-Enable once: **Settings → Pages → Build and deployment → Source: GitHub
-Actions** (the workflow also requests `enablement: true`).
+Pages is enabled with **Source: GitHub Actions** (`build_type=workflow`); the
+workflow deploys on every push to `master`.
