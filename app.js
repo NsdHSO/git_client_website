@@ -289,7 +289,7 @@
             return;
           }
           setDownloadStatus(
-            'Downloading ' + (entry.asset || 'GitClient') +
+            'Downloading ' + (entry.asset || 'Coco') +
               (entry.version ? ' (' + entry.version + ')' : '') + '…',
             false
           );

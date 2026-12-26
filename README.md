@@ -1,6 +1,6 @@
 # git_client_website
 
-Presentation and download site for **GitClient** — the native macOS Git client built in Rust + GPUI.
+Presentation and download site for **Coco** — the native macOS Git client built in Rust + GPUI.
 
 - Live site: https://nsdhso.github.io/git_client_website/
 - App repository: private (`NsdHSO/git_client`)
