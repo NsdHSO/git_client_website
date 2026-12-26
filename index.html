@@ -57,7 +57,7 @@
         <a href="#cli">CLI</a>
         <a href="#pipeline">Pipeline</a>
         <a href="#download">Download</a>
-        <a class="nav-cta" href="https://github.com/NsdHSO/git_client" target="_blank" rel="noopener">
+        <a class="nav-cta" href="https://github.com/NsdHSO/git_client_website" target="_blank" rel="noopener">
           <svg class="icon"><use href="#i-github"/></svg> GitHub
         </a>
       </nav>
@@ -473,24 +473,20 @@
             <p>Built for macOS 13+ on Apple Silicon. Unzip, drag to <code>~/Applications</code>, and let the built-in updater keep it current.</p>
             <p class="gk-note">First launch blocked by macOS? Builds are ad-hoc signed — clear quarantine once: <code>xattr -dr com.apple.quarantine ~/Applications/GitClient.app</code>, or use System Settings → Privacy &amp; Security → Open Anyway. In-app updates don’t need it.</p>
             <div class="hero-ctas">
-              <a class="btn btn-primary" id="download-latest" href="https://github.com/NsdHSO/git_client/releases" target="_blank" rel="noopener">
+              <a class="btn btn-primary" id="download-latest" href="downloads/GitClient-production-macos-aarch64.zip" download="GitClient-production-macos-aarch64.zip" data-channel="latest" data-fallback="downloads/GitClient-production-macos-aarch64.zip" data-asset="GitClient-production-macos-aarch64.zip">
                 <svg class="icon"><use href="#i-download"/></svg> Get the latest release
               </a>
-              <a class="btn btn-ghost" href="https://github.com/NsdHSO/git_client" target="_blank" rel="noopener">
+              <a class="btn btn-ghost" href="https://github.com/NsdHSO/git_client_website/issues/new" target="_blank" rel="noopener">
                 <svg class="icon"><use href="#i-github"/></svg> View source
               </a>
             </div>
           </div>
           <div class="quickstart">
-            <h3>Install from source</h3>
-            <div class="code-block">
-              <pre><code id="install-snippet">git clone https://github.com/NsdHSO/git_client.git
-cd git_client
-./scripts/package-macos-app.sh
-coco .</code></pre>
-              <button class="copy-btn" type="button" data-copy-target="#install-snippet" aria-label="Copy install commands">Copy</button>
-            </div>
-            <p class="quickstart-note">The script builds the release app, generates the icon, embeds version/channel metadata, ad-hoc signs the bundle and installs <code>GitClient.app</code> plus <code>coco</code>.</p>
+            <h3>Need source access?</h3>
+            <p class="quickstart-note">GitClient’s application repository is private. Open an issue in the public website repository to request access or ask a question — no GitHub login is needed to download the app.</p>
+            <a class="btn btn-ghost" href="https://github.com/NsdHSO/git_client_website/issues/new" target="_blank" rel="noopener">
+              <svg class="icon"><use href="#i-github"/></svg> Open an issue
+            </a>
           </div>
         </div>
 
@@ -498,11 +494,11 @@ coco .</code></pre>
           <article class="dl-card">
             <div class="dl-head">
               <span class="pill">Production</span>
-              <span class="dl-badge" id="dl-production-version">Latest stable</span>
+              <span class="dl-badge" id="dl-production-version">v0.1.0 · build 1</span>
             </div>
             <h3>Production build</h3>
             <p>Tagged <code>vX.Y.Z</code> releases. Recommended for everyday use — the app follows the Production channel by default.</p>
-            <a class="btn btn-primary" id="dl-production" href="https://github.com/NsdHSO/git_client/releases/latest" target="_blank" rel="noopener">
+            <a class="btn btn-primary" id="dl-production" href="downloads/GitClient-production-macos-aarch64.zip" download="GitClient-production-macos-aarch64.zip" data-channel="production" data-fallback="downloads/GitClient-production-macos-aarch64.zip" data-asset="GitClient-production-macos-aarch64.zip">
               <svg class="icon"><use href="#i-download"/></svg> Download production
             </a>
             <span class="dl-meta">macOS 13+ · Apple Silicon · ad-hoc signed</span>
@@ -510,17 +506,17 @@ coco .</code></pre>
           <article class="dl-card dl-card-preview">
             <div class="dl-head">
               <span class="pill pill-preview">Preview</span>
-              <span class="dl-badge" id="dl-preview-version">Rolling build</span>
+              <span class="dl-badge" id="dl-preview-version">0.1.0-preview.4 · build 4</span>
             </div>
             <h3>Preview build</h3>
             <p>The latest build from <code>master</code>, replaced on every push. Pick the Preview channel in Settings to auto-update along this stream.</p>
-            <a class="btn btn-ghost" id="dl-preview" href="https://github.com/NsdHSO/git_client/releases/download/preview/GitClient-preview-macos-aarch64.zip" target="_blank" rel="noopener">
+            <a class="btn btn-ghost" id="dl-preview" href="downloads/GitClient-preview-macos-aarch64.zip" download="GitClient-preview-macos-aarch64.zip" data-channel="preview" data-fallback="downloads/GitClient-preview-macos-aarch64.zip" data-asset="GitClient-preview-macos-aarch64.zip">
               <svg class="icon"><use href="#i-download"/></svg> Download preview
             </a>
             <span class="dl-meta">Latest master build · includes <code>coco</code> CLI</span>
           </article>
         </div>
-        <p class="download-note reveal">Release buttons resolve to the newest assets on <a href="https://github.com/NsdHSO/git_client/releases" target="_blank" rel="noopener">GitHub Releases</a>. If the app repository is private, sign in to GitHub or build from source below.</p>
+        <p class="download-note reveal">Downloads are served directly from this site — no GitHub account or private-repository access needed. <span id="download-status" class="download-status" role="status" aria-live="polite"></span></p>
 
         <div class="faq reveal">
           <h3 class="faq-title">Good to know</h3>
@@ -567,10 +563,9 @@ coco .</code></pre>
         <span class="muted">· native Git for macOS · built with Rust + GPUI</span>
       </div>
       <div class="footer-links">
-        <a href="https://github.com/NsdHSO/git_client" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/NsdHSO/git_client/releases" target="_blank" rel="noopener">Releases</a>
-        <a href="https://github.com/NsdHSO/git_client/actions" target="_blank" rel="noopener">Actions</a>
         <a href="https://github.com/NsdHSO/git_client_website" target="_blank" rel="noopener">Website source</a>
+        <a href="https://github.com/NsdHSO/git_client_website/issues/new" target="_blank" rel="noopener">Open an issue</a>
+        <a href="#download">Downloads</a>
       </div>
       <p class="footer-note">Benchmarks measured on a release build, Apple M1 Pro, against a 1,531,069-commit Linux fixture. Screenshots show the real app.</p>
     </div>

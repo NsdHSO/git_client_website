@@ -3,8 +3,9 @@
 Presentation and download site for **GitClient** — the native macOS Git client built in Rust + GPUI.
 
 - Live site: https://nsdhso.github.io/git_client_website/
-- App repository: https://github.com/NsdHSO/git_client
-- Releases / downloads: https://github.com/NsdHSO/git_client/releases
+- App repository: private (`NsdHSO/git_client`)
+- Issues / access requests: https://github.com/NsdHSO/git_client_website/issues/new
+- Public downloads: served from `downloads/` on this site
 
 ## Development
 
@@ -19,7 +20,9 @@ Files:
 
 - `index.html` — landing page content
 - `styles.css` — theme and responsive layout
-- `app.js` — tabs, lightbox, copy buttons, release download lookup
+- `app.js` — tabs, lightbox, copy buttons, public download manifest check
+- `downloads/` — public production/preview zip archives and `manifest.json`
+- `scripts/publish-download.py` — update a channel archive + manifest from a built zip
 - `assets/` — logo, favicons, app screenshots, commit-graph guide images
 
 ## Deployment
@@ -29,3 +32,23 @@ Actions on every push to `master` (staging into `_site/` before upload).
 
 Pages is enabled with **Source: GitHub Actions** (`build_type=workflow`); the
 workflow deploys on every push to `master`.
+
+## Public downloads
+
+The app repository is private, so the public site hosts the archives itself:
+
+- `downloads/GitClient-production-macos-aarch64.zip`
+- `downloads/GitClient-preview-macos-aarch64.zip`
+- `downloads/manifest.json` — channel metadata, versions, sizes and SHA-256
+
+`app.js` fetches the manifest on load and when a download button is pressed,
+updates version badges/links, and triggers a direct download. There are no
+redirects to the private GitHub repository.
+
+To publish a new build:
+
+```sh
+python3 scripts/publish-download.py production /path/to/GitClient-0.1.0-macos-aarch64.zip   --version 0.1.0 --tag v0.1.0 --build 1 --commit 1162b906bd17 --published-at 2026-12-26T09:12:01Z
+```
+
+Then commit the updated `downloads/` directory and `master`; Pages redeploys.

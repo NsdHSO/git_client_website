@@ -173,63 +173,151 @@
     });
   });
 
-  // Resolve download links from the public app repository's GitHub Releases.
-  // Fails quietly (leaving fallback links) when offline, rate-limited, or the
-  // app repository is private.
-  (function resolveDownloads() {
-    var API = 'https://api.github.com/repos/NsdHSO/git_client/releases?per_page=20';
-    if (!window.fetch) return;
-    fetch(API, { headers: { Accept: 'application/vnd.github+json' } })
+  // Public downloads are hosted beside the site in downloads/ and described
+  // by downloads/manifest.json. No GitHub API calls and no redirects to the
+  // private application repository are needed.
+  var MANIFEST_URL = 'downloads/manifest.json';
+
+  function fetchManifest() {
+    if (!window.fetch) return Promise.reject(new Error('fetch unavailable'));
+    var url = MANIFEST_URL + '?t=' + Date.now();
+    return fetch(url, { cache: 'no-store', headers: { Accept: 'application/json' } })
       .then(function (response) {
         if (!response.ok) throw new Error('HTTP ' + response.status);
         return response.json();
-      })
-      .then(function (releases) {
-        if (!Array.isArray(releases)) return;
-        var published = releases.filter(function (r) { return !r.draft; });
-        var production = published.find(function (r) { return !r.prerelease; });
-        var preview = published.find(function (r) { return r.tag_name === 'preview'; }) ||
-          published.find(function (r) { return r.prerelease; });
-        function zipAsset(release) {
-          if (!release || !Array.isArray(release.assets)) return null;
-          return release.assets.find(function (a) { return /\.zip$/i.test(a.name); }) || null;
-        }
-        function update(linkId, labelId, release) {
-          var link = document.getElementById(linkId);
-          var label = document.getElementById(labelId);
-          if (!release) return;
-          var asset = zipAsset(release);
-          if (link) {
-            link.href = asset ? asset.browser_download_url : release.html_url;
-            if (asset) link.setAttribute('download', asset.name);
+      });
+  }
+
+  function channelEntry(manifest, channel) {
+    if (!manifest || typeof manifest !== 'object') return null;
+    if (channel === 'latest') {
+      var entries = [manifest.production, manifest.preview].filter(function (entry) {
+        return entry && entry.url;
+      });
+      entries.sort(function (a, b) {
+        return String(b.published_at || '').localeCompare(String(a.published_at || ''));
+      });
+      return entries[0] || null;
+    }
+    var entry = manifest[channel];
+    return entry && entry.url ? entry : null;
+  }
+
+  function downloadUrl(entry) {
+    if (!entry || !entry.url) return '';
+    if (/^https?:\/\//i.test(entry.url)) return entry.url;
+    return entry.url.replace(/^\/+/, '');
+  }
+
+  function versionLabel(entry) {
+    if (!entry) return 'Not published';
+    var label = entry.version || entry.tag || 'Available';
+    if (entry.build) label += ' · build ' + entry.build;
+    return label;
+  }
+
+  function updateDownloadUI(manifest) {
+    var production = channelEntry(manifest, 'production');
+    var preview = channelEntry(manifest, 'preview');
+    var latest = channelEntry(manifest, 'latest');
+
+    var productionBadge = document.getElementById('dl-production-version');
+    if (productionBadge) productionBadge.textContent = versionLabel(production);
+    var previewBadge = document.getElementById('dl-preview-version');
+    if (previewBadge) previewBadge.textContent = versionLabel(preview);
+
+    function wireButton(id, entry) {
+      var button = document.getElementById(id);
+      if (!button) return;
+      if (entry) {
+        var url = downloadUrl(entry);
+        button.href = url;
+        if (entry.asset) button.setAttribute('download', entry.asset);
+        button.dataset.fallback = url;
+        if (entry.asset) button.dataset.asset = entry.asset;
+        button.removeAttribute('aria-disabled');
+      } else {
+        button.removeAttribute('href');
+        button.setAttribute('aria-disabled', 'true');
+      }
+    }
+    wireButton('download-latest', latest);
+    wireButton('dl-production', production);
+    wireButton('dl-preview', preview);
+  }
+
+  function setDownloadStatus(message, isError) {
+    var status = document.getElementById('download-status');
+    if (!status) return;
+    status.textContent = message || '';
+    status.classList.toggle('is-error', Boolean(isError));
+  }
+
+  function triggerDownload(entry) {
+    var url = downloadUrl(entry);
+    if (!url) return false;
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = entry.asset || '';
+    link.rel = 'noopener';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return true;
+  }
+
+  function bindDownloadButton(id, channel) {
+    var button = document.getElementById(id);
+    if (!button) return;
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      if (button.classList.contains('is-busy')) return;
+      button.classList.add('is-busy');
+      setDownloadStatus('Checking ' + (channel === 'latest' ? 'latest release' : channel + ' build') + '…', false);
+      fetchManifest()
+        .then(function (manifest) {
+          updateDownloadUI(manifest);
+          var entry = channelEntry(manifest, channel);
+          if (!entry) {
+            setDownloadStatus(
+              channel === 'production'
+                ? 'No production build has been published yet.'
+                : 'No build is available for this channel yet.',
+              true
+            );
+            return;
           }
-          if (label) label.textContent = release.tag_name + (asset ? ' · ' + asset.name : '');
-        }
-        update('dl-production', 'dl-production-version', production);
-        update('dl-preview', 'dl-preview-version', preview);
-        var latest = document.getElementById('download-latest');
-        if (latest) {
-          var chosen = production || preview;
-          if (chosen) {
-            var chosenAsset = zipAsset(chosen);
-            latest.href = chosenAsset ? chosenAsset.browser_download_url : chosen.html_url;
+          setDownloadStatus(
+            'Downloading ' + (entry.asset || 'GitClient') +
+              (entry.version ? ' (' + entry.version + ')' : '') + '…',
+            false
+          );
+          triggerDownload(entry);
+        })
+        .catch(function () {
+          // Same-origin static fallback so the button still downloads when the
+          // manifest check is unavailable (for example offline or stale cache).
+          var fallback = button.dataset.fallback;
+          if (fallback) {
+            setDownloadStatus('Downloading the published file…', false);
+            triggerDownload({ url: fallback, asset: button.dataset.asset || '' });
+          } else {
+            setDownloadStatus('Could not check downloads. Please try again.', true);
           }
-        }
-        if (preview) {
-          var manifest = (preview.assets || []).find(function (a) { return a.name === 'gitclient-update.json'; });
-          if (manifest) {
-            fetch(manifest.browser_download_url, { headers: { Accept: 'application/vnd.github.raw+json' } })
-              .then(function (r) { return r.ok ? r.json() : null; })
-              .then(function (data) {
-                if (!data || !data.version) return;
-                var label = document.getElementById('dl-preview-version');
-                if (label) label.textContent = data.version + ' · build ' + data.build;
-              })
-              .catch(function () {});
-          }
-        }
-      })
-      .catch(function () { /* keep static fallback links */ });
-  })();
+        })
+        .then(function () {
+          button.classList.remove('is-busy');
+        });
+    });
+  }
+
+  // Load manifest on page load so version badges and direct links are current.
+  if (window.fetch) {
+    fetchManifest().then(updateDownloadUI).catch(function () { /* keep static fallbacks */ });
+  }
+  bindDownloadButton('download-latest', 'latest');
+  bindDownloadButton('dl-production', 'production');
+  bindDownloadButton('dl-preview', 'preview');
 
 })();
