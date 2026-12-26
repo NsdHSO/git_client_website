@@ -10,6 +10,38 @@
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
+  // Light / dark theme toggle. The initial data-theme is set inline in <head>
+  // from localStorage or prefers-color-scheme to avoid a flash.
+  (function initThemeToggle() {
+    var root = document.documentElement;
+    var toggle = document.getElementById('theme-toggle');
+    if (!toggle) return;
+
+    function currentTheme() {
+      return root.dataset.theme === 'light' ? 'light' : 'dark';
+    }
+
+    function applyTheme(theme) {
+      root.dataset.theme = theme;
+      var next = theme === 'light' ? 'dark' : 'light';
+      var label = 'Switch to ' + next + ' theme';
+      toggle.setAttribute('aria-label', label);
+      toggle.setAttribute('title', label);
+      toggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f8fc' : '#0b0d14');
+    }
+
+    applyTheme(currentTheme());
+    toggle.addEventListener('click', function () {
+      var next = currentTheme() === 'light' ? 'dark' : 'light';
+      try {
+        localStorage.setItem('coco-theme', next);
+      } catch (err) { /* storage can be disabled */ }
+      applyTheme(next);
+    });
+  })();
+
   // Mobile navigation.
   var navToggle = document.querySelector('.nav-toggle');
   var nav = document.getElementById('site-nav');

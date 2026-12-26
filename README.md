@@ -20,7 +20,8 @@ Files:
 
 - `index.html` — landing page content
 - `styles.css` — theme and responsive layout
-- `app.js` — tabs, lightbox, copy buttons, public download manifest check
+- `app.js` — tabs, lightbox, copy buttons, public download manifest check, dark/light theme toggle
+- `styles.css` — dark theme + automatic/system light theme (`prefers-color-scheme`) with header sun/moon toggle saved to `localStorage` (`coco-theme`)
 - `downloads/` — public production/preview zip archives and `manifest.json`
 - `scripts/publish-download.py` — update a channel archive + manifest from a built zip
 - `assets/` — logo, favicons, app screenshots, commit-graph guide images
