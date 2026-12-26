@@ -229,6 +229,21 @@ h1 { font-size: clamp(2.6rem, 5.4vw, 4.4rem); line-height: 1.03; letter-spacing:
 .shortcut-strip { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 22px; padding: 15px 20px; background: #0f1320; border: 1px solid var(--line); border-radius: 14px; }
 .shortcut-strip div { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); }
 
+/* Keyboard navigation */
+.keymap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.keymap-card { background: linear-gradient(180deg, rgba(23, 28, 44, 0.85), rgba(16, 20, 32, 0.92)); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; }
+.keymap-card h3 { margin: 0 0 12px; font-size: 1.02rem; letter-spacing: -0.01em; }
+.keymap-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.keymap-card li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.055); font-size: 0.81rem; color: var(--muted); line-height: 1.5; }
+.keymap-card li:last-child { border-bottom: 0; }
+.keymap-card .keys { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; flex: none; color: var(--dim); }
+.keymap-card li > span:last-child { text-align: right; }
+.keymap-card kbd { font-size: 0.72em; }
+@media (max-width: 600px) {
+  .keymap-card li { flex-direction: column; gap: 6px; }
+  .keymap-card li > span:last-child { text-align: left; }
+}
+
 /* Updates */
 .updates-grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); gap: 54px; align-items: center; }
 .updates-list { margin-top: 22px; }

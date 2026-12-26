@@ -53,6 +53,7 @@
         <a href="#features">Features</a>
         <a href="#graph">Graph</a>
         <a href="#workflow">Workflow</a>
+        <a href="#keyboard">Keyboard</a>
         <a href="#updates">Updates</a>
         <a href="#cli">CLI</a>
         <a href="#pipeline">Pipeline</a>
@@ -342,6 +343,103 @@
           <div><kbd>Esc</kbd><span>close window / dialog</span></div>
           <div><kbd>Cmd ,</kbd><span>settings</span></div>
           <div><kbd>Cmd Q</kbd><span>safe quit check</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KEYBOARD NAVIGATION -->
+    <section id="keyboard" class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow"><span class="dot"></span> Keyboard navigation</p>
+          <h2>Drive the whole client from the keyboard.</h2>
+          <p class="section-lead">Every major surface has a keyboard path: pane focus, list selection, commit windows, search, dialogs, conflict editing and the docked terminal.</p>
+        </div>
+        <div class="keymap-grid">
+          <article class="keymap-card reveal">
+            <h3>Workspace &amp; app shortcuts</h3>
+            <ul>
+              <li><span class="keys"><kbd>Cmd T</kbd></span><span>Toggle the terminal drawer for the active repository</span></li>
+              <li><span class="keys"><kbd>Cmd ,</kbd></span><span>Open or close Settings</span></li>
+              <li><span class="keys"><kbd>Cmd Q</kbd></span><span>Safe quit confirmation (Save, Don’t Save, Quit, Cancel)</span></li>
+              <li><span class="keys"><kbd>Cmd W</kbd></span><span>Dismiss a toast or the Settings overlay</span></li>
+              <li><span class="keys"><kbd>Cmd +</kbd> <kbd>Cmd −</kbd> <kbd>Cmd 0</kbd></span><span>Zoom the whole interface in, out or reset</span></li>
+              <li><span class="keys"><kbd>Esc</kbd></span><span>Close Settings, modal dialogs and transient overlays</span></li>
+            </ul>
+          </article>
+
+          <article class="keymap-card reveal">
+            <h3>Search &amp; filters</h3>
+            <ul>
+              <li><span class="keys"><kbd>Cmd F</kbd></span><span>Focus the commit-log search / filter</span></li>
+              <li><span class="keys"><kbd>Down</kbd> / <kbd>Enter</kbd></span><span>Jump from the commit filter to the first matching commit</span></li>
+              <li><span class="keys"><kbd>Cmd A</kbd> <kbd>Cmd C</kbd> <kbd>Cmd X</kbd> <kbd>Cmd V</kbd></span><span>Select all, copy, cut and paste in search or text fields</span></li>
+              <li><span class="keys"><kbd>Backspace</kbd></span><span>Delete from the query (or clear a full selection)</span></li>
+              <li><span class="keys"><kbd>Esc</kbd></span><span>Clear the commit filter or sidebar ref filter</span></li>
+            </ul>
+          </article>
+
+          <article class="keymap-card reveal">
+            <h3>Pane focus movement</h3>
+            <ul>
+              <li><span class="keys"><kbd>Ctrl</kbd> + <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></span><span>Move focus across sidebar, commits, changed files and diff</span></li>
+              <li><span class="keys"><kbd>Ctrl</kbd> + <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></span><span>Vim-style spatial pane navigation</span></li>
+              <li><span class="keys"><kbd>Cmd Option</kbd> + arrows / <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></span><span>Alternative macOS pane navigation</span></li>
+              <li><span class="keys"><kbd>←</kbd> from search</span><span>Return focus to the sidebar search input; moving right lands on the first filtered commit</span></li>
+              <li><span class="keys"><kbd>Focus ring</kbd></span><span>The active pane is outlined so keyboard focus is always visible</span></li>
+            </ul>
+          </article>
+
+          <article class="keymap-card reveal">
+            <h3>Lists &amp; multi-selection</h3>
+            <ul>
+              <li><span class="keys"><kbd>↑</kbd> <kbd>↓</kbd> / <kbd>K</kbd> <kbd>J</kbd></span><span>Move through commits, sidebar refs or changed files</span></li>
+              <li><span class="keys"><kbd>Home</kbd> / <kbd>End</kbd></span><span>Jump to the first or last item</span></li>
+              <li><span class="keys"><kbd>Page Up</kbd> / <kbd>Page Down</kbd></span><span>Move ten rows at a time</span></li>
+              <li><span class="keys"><kbd>Shift</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></span><span>Extend the commit selection range</span></li>
+              <li><span class="keys"><kbd>Cmd</kbd> / <kbd>Ctrl</kbd> + click</span><span>Toggle individual commits in the multi-selection</span></li>
+            </ul>
+          </article>
+
+          <article class="keymap-card reveal">
+            <h3>Commit window (revision peek)</h3>
+            <ul>
+              <li><span class="keys"><kbd>Cmd W</kbd> / <kbd>Esc</kbd></span><span>Close the commit window</span></li>
+              <li><span class="keys"><kbd>Tab</kbd></span><span>Switch between the changed-files list and diff pane</span></li>
+              <li><span class="keys"><kbd>↑</kbd> <kbd>↓</kbd> / <kbd>K</kbd> <kbd>J</kbd></span><span>Select a file in the file pane, or scroll the message / diff</span></li>
+              <li><span class="keys"><kbd>Home</kbd> / <kbd>End</kbd></span><span>First / last changed file or top / bottom of the scrolled pane</span></li>
+              <li><span class="keys"><kbd>Page Up</kbd> / <kbd>Page Down</kbd></span><span>Scroll the focused pane by a page</span></li>
+              <li><span class="keys"><kbd>←</kbd> / <kbd>→</kbd></span><span>Step to the child / parent commit at the edge of the history</span></li>
+              <li><span class="keys"><kbd>U</kbd> <kbd>S</kbd> <kbd>M</kbd></span><span>Unified diff, side-by-side diff, or toggle the diff mode</span></li>
+            </ul>
+          </article>
+
+          <article class="keymap-card reveal">
+            <h3>Editors, dialogs &amp; conflicts</h3>
+            <ul>
+              <li><span class="keys"><kbd>Cmd A</kbd> <kbd>Cmd C</kbd> <kbd>Cmd X</kbd> <kbd>Cmd V</kbd></span><span>Full clipboard editing in message, prompt and conflict editors</span></li>
+              <li><span class="keys"><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd></span><span>Move the caret in single-line and multiline editors</span></li>
+              <li><span class="keys"><kbd>Shift</kbd> + arrows</span><span>Extend a text selection</span></li>
+              <li><span class="keys"><kbd>Enter</kbd></span><span>Submit a prompt, or insert a newline in multiline editors</span></li>
+              <li><span class="keys"><kbd>Cmd Enter</kbd></span><span>Accept squash, edit-message and rebase reword editors</span></li>
+              <li><span class="keys"><kbd>Esc</kbd></span><span>Cancel the open prompt, dialog or editor</span></li>
+              <li><span class="keys"><kbd>Cmd S</kbd></span><span>Apply the manual merge result in the conflict editor</span></li>
+            </ul>
+          </article>
+
+          <article class="keymap-card reveal">
+            <h3>Terminal drawer</h3>
+            <ul>
+              <li><span class="keys"><kbd>Cmd T</kbd></span><span>Open or hide the terminal drawer (session stays alive)</span></li>
+              <li><span class="keys"><kbd>Cmd V</kbd> / <kbd>Cmd C</kbd> / <kbd>Cmd A</kbd></span><span>Paste, copy selection (or visible screen), select viewport</span></li>
+              <li><span class="keys"><kbd>Ctrl C</kbd> / <kbd>Ctrl D</kbd></span><span>Send SIGINT / end-of-file to the shell</span></li>
+              <li><span class="keys"><kbd>Ctrl</kbd> + letter</span><span>Send the matching C0 control character</span></li>
+              <li><span class="keys"><kbd>Arrows</kbd> <kbd>Home</kbd> <kbd>End</kbd> <kbd>Page Up/Down</kbd> <kbd>Del</kbd></span><span>xterm cursor and navigation sequences to the running program</span></li>
+              <li><span class="keys"><kbd>Option</kbd> + key</span><span>Send ESC-prefixed input (e.g. <code>Option+B</code> = backwards word)</span></li>
+              <li><span class="keys"><kbd>Enter</kbd></span><span>Restart the shell after the previous one exited</span></li>
+              <li><span class="keys"><kbd>Wheel / trackpad</kbd></span><span>Scroll history; typing returns to the live tail</span></li>
+            </ul>
+          </article>
         </div>
       </div>
     </section>
