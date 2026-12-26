@@ -30,6 +30,7 @@
       toggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f8fc' : '#0b0d14');
+      document.dispatchEvent(new CustomEvent('coco-themechange', { detail: { theme: theme } }));
     }
 
     applyTheme(currentTheme());
@@ -41,6 +42,37 @@
       applyTheme(next);
     });
   })();
+
+  // Theme-aware screenshots: every screenshot has a dark and light copy.
+  function currentThemeName() {
+    return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  }
+  function shotForTab(tab) {
+    return currentThemeName() === 'light'
+      ? (tab.dataset.shotLight || tab.dataset.shot)
+      : tab.dataset.shot;
+  }
+  function applyThemeImages() {
+    var light = currentThemeName() === 'light';
+    Array.prototype.forEach.call(document.querySelectorAll('img[data-light-src]'), function (img) {
+      var src = light ? img.dataset.lightSrc : (img.dataset.darkSrc || img.getAttribute('src'));
+      if (src) img.setAttribute('src', src);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lightbox-light]'), function (el) {
+      if (!el.dataset.lightboxDark) el.dataset.lightboxDark = el.dataset.lightbox;
+      el.dataset.lightbox = light ? el.dataset.lightboxLight : el.dataset.lightboxDark;
+    });
+    var activeTab = document.querySelector('.showcase-tabs .tab.is-active');
+    var showcaseImg = document.getElementById('showcase-img');
+    var showcaseButton = document.getElementById('showcase-shot');
+    if (activeTab && showcaseImg) {
+      var shot = shotForTab(activeTab);
+      showcaseImg.setAttribute('src', shot);
+      if (showcaseButton) showcaseButton.dataset.lightbox = shot;
+    }
+  }
+  document.addEventListener('coco-themechange', applyThemeImages);
+  applyThemeImages();
 
   // Mobile navigation.
   var navToggle = document.querySelector('.nav-toggle');
@@ -97,8 +129,9 @@
       });
       tab.classList.add('is-active');
       tab.setAttribute('aria-selected', 'true');
-      if (shotImg) shotImg.src = tab.dataset.shot;
-      if (shotButton) shotButton.dataset.lightbox = tab.dataset.shot;
+      var shot = shotForTab(tab);
+      if (shotImg) shotImg.src = shot;
+      if (shotButton) shotButton.dataset.lightbox = shot;
       if (shotTitle) shotTitle.textContent = tab.dataset.title;
       if (shotCaption) shotCaption.textContent = tab.dataset.caption;
     });

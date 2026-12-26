@@ -119,8 +119,8 @@
               <span class="lights"><i></i><i></i><i></i></span>
               <span class="browser-title">Coco — zed (forks) / master</span>
             </div>
-            <button class="shot-button" type="button" data-lightbox="assets/shot-graph.png" data-caption="Coco showing the commit graph, branch sidebar, badges, avatars and diff controls for the zed repository." aria-label="Enlarge screenshot of Coco commit graph">
-              <img src="assets/shot-graph.png" alt="Coco app window showing the zed repository commit graph with lanes, badges, avatars and toolbar actions." width="1100" height="741" fetchpriority="high">
+            <button class="shot-button" type="button" data-lightbox="assets/shot-graph.png" data-lightbox-light="assets/shot-graph-light.png" data-caption="Coco showing the commit graph, branch sidebar, badges, avatars and diff controls for the zed repository." aria-label="Enlarge screenshot of Coco commit graph">
+              <img src="assets/shot-graph.png" data-dark-src="assets/shot-graph.png" data-light-src="assets/shot-graph-light.png" alt="Coco app window showing the zed repository commit graph with lanes, badges, avatars and toolbar actions." width="1100" height="741" fetchpriority="high">
             </button>
           </div>
           <div class="float-chip chip-a"><span class="pulse"></span> 1.53M commits · first frame ~0.3s</div>
@@ -223,13 +223,13 @@
         </div>
         <div class="showcase reveal">
           <div class="showcase-tabs" role="tablist" aria-label="Screenshots">
-            <button class="tab is-active" type="button" role="tab" aria-selected="true" data-shot="assets/shot-graph.png" data-title="zed (forks) — commit graph, refs sidebar, avatars and diff controls" data-caption="The main workspace: branch tree, graph with colored lanes and badges, author avatars, and detail tabs for Commit, Changes and File Tree.">
+            <button class="tab is-active" type="button" role="tab" aria-selected="true" data-shot="assets/shot-graph.png" data-shot-light="assets/shot-graph-light.png" data-title="zed (forks) — commit graph, refs sidebar, avatars and diff controls" data-caption="The main workspace: branch tree, graph with colored lanes and badges, author avatars, and detail tabs for Commit, Changes and File Tree.">
               History graph
             </button>
-            <button class="tab" type="button" role="tab" aria-selected="false" data-shot="assets/shot-linux.png" data-title="linux (forks) — 1.53 million commits" data-caption="The Linux repository opens with the bounded first page while exact layout, worktree status, avatars and search index build in the background.">
+            <button class="tab" type="button" role="tab" aria-selected="false" data-shot="assets/shot-linux.png" data-shot-light="assets/shot-linux-light.png" data-title="linux (forks) — 1.53 million commits" data-caption="The Linux repository opens with the bounded first page while exact layout, worktree status, avatars and search index build in the background.">
               Linux-scale history
             </button>
-            <button class="tab" type="button" role="tab" aria-selected="false" data-shot="assets/graph-top.png" data-title="Graph legend fixture — long edges and octopus merges" data-caption="Raw graph rendering without annotations: long-edge arrow stubs, linear rails, an octopus merge and branch lanes converging on shared parents.">
+            <button class="tab" type="button" role="tab" aria-selected="false" data-shot="assets/graph-top.png" data-shot-light="assets/graph-top-light.png" data-title="Graph legend fixture — long edges and octopus merges" data-caption="Raw graph rendering without annotations: long-edge arrow stubs, linear rails, an octopus merge and branch lanes converging on shared parents.">
               Graph anatomy
             </button>
           </div>
@@ -256,8 +256,8 @@
         </div>
         <div class="graph-grid">
           <article class="graph-card reveal">
-            <button class="shot-button" type="button" data-lightbox="assets/graph-octopus.png" data-caption="Octopus merge: one dot, four parents. Lane 0 continues down the mainline; three extra lanes fan right to Topic A, B and C, then all converge at the shared parent.">
-              <img src="assets/graph-octopus.png" alt="Octopus merge with four parents fanning out from one commit dot." width="1196" height="518" loading="lazy">
+            <button class="shot-button" type="button" data-lightbox="assets/graph-octopus.png" data-lightbox-light="assets/graph-octopus-light.png" data-caption="Octopus merge: one dot, four parents. Lane 0 continues down the mainline; three extra lanes fan right to Topic A, B and C, then all converge at the shared parent.">
+              <img src="assets/graph-octopus.png" data-dark-src="assets/graph-octopus.png" data-light-src="assets/graph-octopus-light.png" alt="Octopus merge with four parents fanning out from one commit dot." width="1100" height="398" loading="lazy">
             </button>
             <div class="graph-card-body">
               <span class="pill">Octopus merge</span>
@@ -266,8 +266,8 @@
             </div>
           </article>
           <article class="graph-card reveal">
-            <button class="shot-button" type="button" data-lightbox="assets/graph-merge.png" data-caption="Two-parent merge: the feature lane branches right and converges back into the shared parent commit on mainline.">
-              <img src="assets/graph-merge.png" alt="Two-parent merge commit with a feature lane and convergence back to mainline." width="1300" height="436" loading="lazy">
+            <button class="shot-button" type="button" data-lightbox="assets/graph-merge.png" data-lightbox-light="assets/graph-merge-light.png" data-caption="Two-parent merge: the feature lane branches right and converges back into the shared parent commit on mainline.">
+              <img src="assets/graph-merge.png" data-dark-src="assets/graph-merge.png" data-light-src="assets/graph-merge-light.png" alt="Two-parent merge commit with a feature lane and convergence back to mainline." width="1100" height="322" loading="lazy">
             </button>
             <div class="graph-card-body">
               <span class="pill">Merge &amp; convergence</span>
@@ -276,8 +276,8 @@
             </div>
           </article>
           <article class="graph-card reveal">
-            <button class="shot-button" type="button" data-lightbox="assets/graph-long-down.png" data-caption="Long-edge down-arrow stubs: each short diagonal ends in a down arrow marking where a hidden edge starts at the child commit. The parent is 30 or more rows below.">
-              <img src="assets/graph-long-down.png" alt="Long-edge down-arrow stubs starting hidden edges from child commits." width="1150" height="410" loading="lazy">
+            <button class="shot-button" type="button" data-lightbox="assets/graph-long-down.png" data-lightbox-light="assets/graph-long-down-light.png" data-caption="Long-edge down-arrow stubs: each short diagonal ends in a down arrow marking where a hidden edge starts at the child commit. The parent is 30 or more rows below.">
+              <img src="assets/graph-long-down.png" data-dark-src="assets/graph-long-down.png" data-light-src="assets/graph-long-down-light.png" alt="Long-edge down-arrow stubs starting hidden edges from child commits." width="1100" height="300" loading="lazy">
             </button>
             <div class="graph-card-body">
               <span class="pill">Long-edge starts</span>
@@ -286,8 +286,8 @@
             </div>
           </article>
           <article class="graph-card reveal">
-            <button class="shot-button" type="button" data-lightbox="assets/graph-long-up.png" data-caption="Long-edge up-arrow stubs and a shared parent: arrows point back toward children above; the parent dot collects the normal edges and both hidden long edges.">
-              <img src="assets/graph-long-up.png" alt="Up-arrow stubs at an old parent where long edges reconnect." width="1300" height="484" loading="lazy">
+            <button class="shot-button" type="button" data-lightbox="assets/graph-long-up.png" data-lightbox-light="assets/graph-long-up-light.png" data-caption="Long-edge up-arrow stubs and a shared parent: arrows point back toward children above; the parent dot collects the normal edges and both hidden long edges.">
+              <img src="assets/graph-long-up.png" data-dark-src="assets/graph-long-up.png" data-light-src="assets/graph-long-up-light.png" alt="Up-arrow stubs at an old parent where long edges reconnect." width="1100" height="358" loading="lazy">
             </button>
             <div class="graph-card-body">
               <span class="pill">Long-edge ends</span>

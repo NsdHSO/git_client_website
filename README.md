@@ -24,7 +24,7 @@ Files:
 - `downloads/` — public production/preview zip archives, `manifest.json`, and
   updater manifests (`production-manifest.json`, `preview-manifest.json`)
 - `scripts/publish-download.py` — update a channel archive + manifests from a built zip
-- `assets/` — logo, favicons, app screenshots, commit-graph guide images
+- `assets/` — logo, favicons, app screenshots, commit-graph guide images; every screenshot has a dark copy and a `-light.png` copy selected by the site theme
 
 ## Feature docs
 
