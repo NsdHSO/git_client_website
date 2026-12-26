@@ -3,23 +3,25 @@
 
 Usage:
   publish-download.py <production|preview> <zip> --version V --tag T \
-      --build N --commit SHA [--published-at ISO8601] [--manifest-url URL]
+      --build N --commit SHA [--published-at ISO8601] [--base-url URL]
 
 Copies the zip to downloads/GitClient-<channel>-macos-aarch64.zip, computes
-sha256/size, and updates the channel entry in downloads/manifest.json. The
-manifest URL defaults to downloads/<asset>. The existing other channel entry
-is preserved.
+sha256/size, updates the channel entry in downloads/manifest.json, and writes
+app-compatible <channel>-manifest.json files for both channels. The base URL
+defaults to $SITE_BASE_URL or https://nsdhso.github.io/git_client_website.
 """
 import argparse
 import datetime
 import hashlib
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DOWNLOADS = ROOT / "downloads"
+DEFAULT_BASE_URL = "https://nsdhso.github.io/git_client_website"
 ASSET_BY_CHANNEL = {
     "production": "GitClient-production-macos-aarch64.zip",
     "preview": "GitClient-preview-macos-aarch64.zip",
@@ -35,6 +37,11 @@ def main() -> int:
     parser.add_argument("--build", required=True)
     parser.add_argument("--commit", required=True)
     parser.add_argument("--published-at", default=None)
+    parser.add_argument(
+        "--base-url",
+        default=os.environ.get("SITE_BASE_URL", DEFAULT_BASE_URL),
+        help="Public site base URL used for absolute asset URLs in app manifests",
+    )
     args = parser.parse_args()
 
     if not args.zip.is_file():
@@ -76,6 +83,33 @@ def main() -> int:
     )
     manifest[args.channel] = entry
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    base_url = args.base_url.rstrip("/")
+    for channel in ASSET_BY_CHANNEL:
+        channel_entry = manifest.get(channel)
+        if not isinstance(channel_entry, dict):
+            continue
+        asset_name = channel_entry.get("asset")
+        if not asset_name:
+            continue
+        app_manifest = {
+            "schema": 1,
+            "channel": channel_entry.get("channel", channel),
+            "version": channel_entry["version"],
+            "tag": channel_entry.get("tag", ""),
+            "commit": channel_entry.get("commit", ""),
+            "build": str(channel_entry.get("build", "")),
+            "published_at": channel_entry.get("published_at", ""),
+            "assets": {
+                channel_entry.get("platform", "macos-aarch64"): {
+                    "url": f"{base_url}/downloads/{asset_name}",
+                    "sha256": channel_entry["sha256"],
+                    "size": channel_entry.get("size", 0),
+                }
+            },
+        }
+        (DOWNLOADS / f"{channel}-manifest.json").write_text(
+            json.dumps(app_manifest, indent=2) + "\n"
+        )
     print(f"published {args.channel} {args.version} -> {target} ({len(data)} bytes)")
     print(f"sha256: {entry['sha256']}")
     return 0

@@ -679,7 +679,7 @@
           <div class="faq-grid">
             <details>
               <summary>How does the in-app updater work?</summary>
-              <p>Coco reads the manifest attached to the selected channel on GitHub Releases. It compares the candidate to the compiled-in build identity, downloads the archive over HTTPS, verifies SHA-256 and size, extracts and validates the bundle's identifier, version, channel and commit, then swaps the app bundle atomically and relaunches.</p>
+              <p>Coco reads the selected channel's public manifest from this site (<code>downloads/production-manifest.json</code> or <code>preview-manifest.json</code>). It compares the candidate to the compiled-in build identity, downloads the archive over HTTPS, verifies SHA-256 and size, extracts and validates the bundle's identifier, version, channel and commit, then swaps the app bundle atomically and relaunches.</p>
             </details>
             <details>
               <summary>Does automatic update force a restart?</summary>
@@ -695,7 +695,7 @@
             </details>
             <details>
               <summary>Can I point the updater at another repository?</summary>
-              <p>Yes: <code>GITCLIENT_UPDATE_REPO=owner/name</code> and <code>GITCLIENT_UPDATE_API</code> override the defaults; <code>GITCLIENT_UPDATE_TOKEN</code> supplies a token for private repositories.</p>
+              <p>Yes: <code>GITCLIENT_UPDATE_MANIFEST_BASE</code> points the updater at another public site, while <code>GITCLIENT_UPDATE_REPO=owner/name</code> and <code>GITCLIENT_UPDATE_API</code> switch to GitHub Releases mode.</p>
             </details>
             <details>
               <summary>macOS says “Apple could not verify Coco”. What now?</summary>

@@ -21,8 +21,9 @@ Files:
 - `index.html` — landing page content
 - `styles.css` — dark theme + automatic/system light theme (`prefers-color-scheme`) with header sun/moon toggle saved to `localStorage` (`coco-theme`)
 - `app.js` — tabs, lightbox, copy buttons, public download manifest check, dark/light theme toggle
-- `downloads/` — public production/preview zip archives and `manifest.json`
-- `scripts/publish-download.py` — update a channel archive + manifest from a built zip
+- `downloads/` — public production/preview zip archives, `manifest.json`, and
+  updater manifests (`production-manifest.json`, `preview-manifest.json`)
+- `scripts/publish-download.py` — update a channel archive + manifests from a built zip
 - `assets/` — logo, favicons, app screenshots, commit-graph guide images
 
 ## Feature docs
@@ -48,10 +49,13 @@ The app repository is private, so the public site hosts the archives itself:
 
 - `downloads/GitClient-production-macos-aarch64.zip`
 - `downloads/GitClient-preview-macos-aarch64.zip`
-- `downloads/manifest.json` — channel metadata, versions, sizes and SHA-256
+- `downloads/manifest.json` — channel metadata for the website UI
+- `downloads/production-manifest.json` / `downloads/preview-manifest.json` —
+  app-compatible update manifests (absolute asset URLs) read by Coco's updater
 
-`app.js` fetches the manifest on load and when a download button is pressed,
-updates version badges/links, and triggers a direct download. There are no
+`app.js` fetches `manifest.json` on load and when a download button is pressed,
+updates version badges/links, and triggers a direct download. The app updater
+reads the public per-channel manifests with no GitHub token; there are no
 redirects to the private GitHub repository.
 
 To publish a new build:
@@ -61,3 +65,6 @@ python3 scripts/publish-download.py production /path/to/GitClient-0.1.0-macos-aa
 ```
 
 Then commit the updated `downloads/` directory and `master`; Pages redeploys.
+The app repo's Preview build and Production release workflows run this script
+automatically after building and push the updated downloads here using the
+`GH_TOKEN` repository secret (which needs write access to both repositories).
