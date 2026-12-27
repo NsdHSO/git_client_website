@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-27T13:53:05Z",
+  "generated_at": "2026-12-27T18:19:22Z",
   "production": {
     "channel": "production",
     "version": "0.1.0",
@@ -16,14 +16,14 @@
   },
   "preview": {
     "channel": "preview",
-    "version": "0.1.0-preview.28",
+    "version": "0.1.0-preview.29",
     "tag": "preview",
     "commit": "1e5f94ee142414742fd593e2c136c1814fa6c957",
-    "build": "28",
-    "published_at": "2026-12-27T13:53:05Z",
+    "build": "29",
+    "published_at": "2026-12-27T18:19:22Z",
     "asset": "GitClient-preview-macos-aarch64.zip",
     "url": "downloads/GitClient-preview-macos-aarch64.zip",
-    "sha256": "16f69ee7db08d1360b082c86d243bf292f2f2c832fd9c6048acc510354ff0f14",
+    "sha256": "df2253b6c24fef50c370329ffe8b44222af13ba5deb879204f61a19a096e2a77",
     "size": 12335724,
     "platform": "macos-aarch64"
   }
