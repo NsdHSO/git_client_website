@@ -17,6 +17,7 @@ import json
 import os
 import plistlib
 import re
+import subprocess
 import sys
 import tempfile
 import zipfile
@@ -86,6 +87,58 @@ def validate_archive(
         raise ValueError("app bundle commit does not match --commit")
 
 
+MANIFEST_SIGNING_DOMAIN = b"gitclient-update-manifest-v1\n"
+
+
+def sign_manifest_text(text: str, signing_key_pem: str) -> str:
+    """Return a 64-byte Ed25519 signature as lowercase hex over the exact
+    manifest bytes prefixed with the updater domain separator."""
+    pem = signing_key_pem.strip()
+    if not pem:
+        raise RuntimeError("UPDATE_MANIFEST_SIGNING_KEY is empty")
+    with tempfile.TemporaryDirectory(prefix="manifest-sign-") as temp_dir:
+        key_path = Path(temp_dir) / "key.pem"
+        msg_path = Path(temp_dir) / "message.bin"
+        os.chmod(temp_dir, 0o700)
+        key_path.write_text(pem + "\n", encoding="utf-8")
+        os.chmod(key_path, 0o600)
+        msg_path.write_bytes(MANIFEST_SIGNING_DOMAIN + text.encode("utf-8"))
+        try:
+            result = subprocess.run(
+                [
+                    "openssl",
+                    "pkeyutl",
+                    "-sign",
+                    "-rawin",
+                    "-inkey",
+                    str(key_path),
+                    "-in",
+                    str(msg_path),
+                ],
+                capture_output=True,
+                check=True,
+            )
+        except FileNotFoundError as err:
+            raise RuntimeError("openssl is required to sign update manifests") from err
+        except subprocess.CalledProcessError as err:
+            detail = err.stderr.decode("utf-8", "replace").strip()
+            raise RuntimeError(f"openssl manifest signing failed: {detail}") from err
+    signature = result.stdout
+    if len(signature) != 64:
+        raise RuntimeError(f"unexpected Ed25519 signature length: {len(signature)}")
+    return signature.hex()
+
+
+def write_signed_manifest(
+    path: Path,
+    text: str,
+    signing_key_pem: str,
+) -> None:
+    signature = sign_manifest_text(text, signing_key_pem)
+    atomic_write_text(path, text)
+    atomic_write_text(path.with_name(path.name + ".sig"), signature + "\n")
+
+
 def atomic_write_text(path: Path, text: str) -> None:
     fd, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
     temp_path = Path(temp_name)
@@ -148,6 +201,13 @@ def main() -> int:
 
     if DOWNLOADS.is_symlink():
         print(f"error: refusing symlinked downloads directory: {DOWNLOADS}", file=sys.stderr)
+        return 1
+    signing_key = os.environ.get("UPDATE_MANIFEST_SIGNING_KEY", "").strip()
+    if not signing_key:
+        print(
+            "error: UPDATE_MANIFEST_SIGNING_KEY is required to publish signed manifests",
+            file=sys.stderr,
+        )
         return 1
     DOWNLOADS.mkdir(parents=True, exist_ok=True)
     asset = ASSET_BY_CHANNEL[args.channel]
@@ -218,10 +278,15 @@ def main() -> int:
                 }
             },
         }
-        atomic_write_text(
-            DOWNLOADS / f"{channel}-manifest.json",
-            json.dumps(app_manifest, indent=2) + "\n",
-        )
+        try:
+            write_signed_manifest(
+                DOWNLOADS / f"{channel}-manifest.json",
+                json.dumps(app_manifest, indent=2) + "\n",
+                signing_key,
+            )
+        except RuntimeError as err:
+            print(f"error: could not sign {channel} manifest: {err}", file=sys.stderr)
+            return 1
     print(f"published {args.channel} {args.version} -> {target} ({len(data)} bytes)")
     print(f"sha256: {entry['sha256']}")
     return 0
