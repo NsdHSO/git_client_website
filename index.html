@@ -208,7 +208,7 @@
           <article class="card card-wide reveal">
             <div class="card-icon accent-rose"><svg class="icon"><use href="#i-tabs"/></svg></div>
             <h3>Everything in one native window</h3>
-            <p>Commit history and graph · commit details and file tree at revision · side-by-side or unified diffs · staged/unstaged local changes · merge conflict resolver · interactive rebase and history editing · avatars and branch badges · customizable intro splash, zoom and panels — all powered by one Rust process.</p>
+            <p>Commit history and graph · commit details and file tree at revision · side-by-side or unified diffs with in-diff search and per-line staging · staged/unstaged local changes · merge conflict resolver · interactive rebase and history editing · avatars and branch badges · English/Español interface · customizable intro splash, zoom and panels — all powered by one Rust process.</p>
           </article>
         </div>
       </div>
@@ -322,16 +322,17 @@
               <li><strong>Refs sidebar</strong> — Branches, Remotes, Tags, Agents, Stashes, Submodules; collapsible folders; instant filter.</li>
               <li><strong>Commit search</strong> — free-text, regex, case sensitivity, branch / user / date range, first-parent, include agent worktrees.</li>
               <li><strong>Commit details</strong> — Message, Changes, File Tree, Commit ↔ Local, Head → Commit, Remote → Commit, branch comparisons.</li>
-              <li><strong>Diffs</strong> — unified or side-by-side, file tree navigation, line numbers, bounded rendering for huge diffs.</li>
+              <li><strong>Diffs</strong> — unified or side-by-side, sticky gutters, custom draggable vertical and horizontal scrollbars, in-diff search, keyboard cursor, per-line stage/unstage/discard, file tree navigation, line numbers and bounded rendering for huge diffs.</li>
               <li><strong>Read-only commit windows</strong> — open any revision beside the log; walk parents, endpoints and changed files.</li>
             </ul>
           </div>
           <div class="feature-group reveal">
             <div class="group-head"><span class="group-icon accent-cyan"><svg class="icon"><use href="#i-layers"/></svg></span><h3>Local changes &amp; commits</h3></div>
             <ul class="check-list">
-              <li><strong>Staged / unstaged tree</strong> — stage, unstage, commit and amend from one focused view; tree or flat list.</li>
-              <li><strong>Keyboard staging</strong> — <kbd>Cmd A</kbd> checks every file in both sections; <kbd>Cmd Enter</kbd> stages checked unstaged files, focuses Commit subject from Staged, or commits when a subject exists. Checkmarks stay on files moved to Staged.</li>
-              <li><strong>Rex-style Push dialog</strong> — <kbd>Cmd K</kbd> previews commits to push, changed files and a highlighted side-by-side diff; <kbd>Cmd Shift K</kbd> opens it with Force push enabled. Push tags checkbox with All / Current Branch dropdown.</li>
+              <li><strong>Staged / unstaged tree</strong> — stage, unstage, discard, commit and amend from one focused view; per-line staging from the diff; tree or flat list.</li>
+              <li><strong>Keyboard staging</strong> — <kbd>Cmd A</kbd> checks every file in both sections; <kbd>Cmd K</kbd> opens Local Changes, checks all Staged rows and focuses the Commit subject; <kbd>Cmd Option Left</kbd> jumps from the Commit subject to the first Unstaged row (or first Staged row when Unstaged is empty); <kbd>Tab</kbd> cycles Subject → Description → Amend → Commit (Shift+Tab reverses); <kbd>Enter</kbd> toggles Amend or commits once; <kbd>Esc</kbd> leaves the composer and focuses the Unstaged/Staged list; <kbd>Cmd Enter</kbd> stages checked unstaged files, focuses Commit subject from Staged, or commits when a subject exists. Checkmarks stay on files moved to Staged.</li>
+              <li><strong>Rex-style Push dialog</strong> — <kbd>Cmd Shift K</kbd> opens Push Commits with Force push unchecked, previewing commits to push, changed files and a highlighted side-by-side diff. Push tags checkbox with All / Current Branch dropdown. New tags push normally; if selected tags already exist on the remote with different commits, Coco asks before skipping them and leaving remote tags unchanged.</li>
+              <li><strong>Diff keyboard &amp; search</strong> — <kbd>st</kbd>, <kbd>dis</kbd> and <kbd>u</kbd> stage, discard or unstage the focused line; in the Files pane <kbd>st</kbd> stages a file/folder, <kbd>stall</kbd> stages all, <kbd>unst</kbd> unstages a file/folder and <kbd>unall</kbd> unstages all; <kbd>Cmd Option Right</kbd> selects the first changed line; <kbd>Cmd F</kbd> (or <kbd>/</kbd> / <kbd>?</kbd> in the diff) searches inside the diff with <kbd>Enter</kbd>, <kbd>n</kbd> and <kbd>Shift N</kbd> navigation. Every diff shortcut is rebindable in Settings → Shortcuts.</li>
               <li><strong>Changelists</strong> — create, rename and move files between client-side changelists.</li>
               <li><strong>File actions</strong> — show diff, diff in new tab, jump to source, rollback, delete, add to VCS, shelf, copy / create patch, refresh.</li>
               <li><strong>Commit composer</strong> — single-line subject plus multi-line Description body (Enter inserts newline, Cmd+Enter commits), amend toggle, identity and committer details; recent-message history.</li>
@@ -351,13 +352,14 @@
           <div class="feature-group reveal">
             <div class="group-head"><span class="group-icon accent-amber"><svg class="icon"><use href="#i-tabs"/></svg></span><h3>Workspace &amp; comfort</h3></div>
             <ul class="check-list">
-              <li><strong>Multi-repo tabs</strong> — open many repositories in one window; duplicate paths reuse the tab; per-tab state survives switching.</li>
+              <li><strong>Multi-repo tabs &amp; native File menu</strong> — open many repositories in one window; duplicate paths reuse the tab; per-tab state survives switching. New Tab, Restore Closed Tab (<kbd>Cmd Shift T</kbd>), Create New Local Repository…, Open… (<kbd>Cmd O</kbd>), Open Recent / Clear Menu and Close Tab (<kbd>Cmd W</kbd>).</li>
               <li><strong>Session restore</strong> — open tabs and active repo are saved and restored on next launch, and <code>coco</code> with no arguments restores them.</li>
-              <li><strong>Rex-style Settings at <kbd>Cmd+,</kbd></strong> — two-pane window with searchable categories (General, Appearance, Theme, Fonts, Sidebar, History, Clipboard, Developer), grouped cards, shared dropdowns and immediate persistence.</li>
+              <li><strong>Rex-style Settings at <kbd>Cmd+,</kbd></strong> — two-pane window with searchable categories (General, Appearance, Theme, Fonts, Sidebar, History, Clipboard, Shortcuts, Language, Developer), grouped cards, shared dropdowns and immediate persistence.</li>
+              <li><strong>Language &amp; shortcuts</strong> — switch the interface between English and Español live (workspace and native menus); rebind menu commands and configure diff key sequences in Settings → Shortcuts.</li>
               <li><strong>Text zoom</strong> — <kbd>Cmd +</kbd>, <kbd>Cmd −</kbd>, <kbd>Cmd 0</kbd> rescale the entire interface.</li>
-              <li><strong>Horizontal diff scroll</strong> — <kbd>Shift</kbd> + mouse wheel scrolls side-by-side and unified diffs horizontally without changing vertical position.</li>
+              <li><strong>Diff scrolling</strong> — custom draggable vertical and horizontal scrollbars, plus <kbd>Shift</kbd> + mouse wheel horizontal scrolling only when content overflows, without changing vertical position.</li>
               <li><strong>View toggle</strong> — <kbd>Cmd L</kbd> flips between All Commits and Local Changes.</li>
-              <li><strong>Intro splash</strong> — a 2.6s cherry-in-space launch animation that skips itself with Reduce Motion or the Settings toggle.</li>
+              <li><strong>Intro splash</strong> — a 2.6s layered cherry-in-space launch animation (SVG rasterized at display scale, with swinging cherry, leaf, branch and orbiting commit nodes) that skips itself with Reduce Motion or the Settings toggle.</li>
             </ul>
           </div>
         </div>
@@ -370,9 +372,13 @@
           <div><kbd>Cmd ,</kbd><span>settings</span></div>
           <div><kbd>Cmd Q</kbd><span>safe quit check</span></div>
           <div><kbd>Cmd L</kbd><span>All Commits ↔ Local Changes</span></div>
-          <div><kbd>Cmd K</kbd><span>push dialog</span></div>
-          <div><kbd>Cmd Shift K</kbd><span>force push</span></div>
+          <div><kbd>Cmd K</kbd><span>focus commit subject</span></div>
+          <div><kbd>Cmd Shift K</kbd><span>push dialog</span></div>
+          <div><kbd>Cmd Option ←</kbd><span>subject → file list</span></div>
+          <div><kbd>Cmd Shift T</kbd><span>restore closed tab</span></div>
           <div><kbd>Cmd Enter</kbd><span>stage / focus / commit</span></div>
+          <div><kbd>st</kbd> <kbd>u</kbd><span>stage / unstage line</span></div>
+          <div><kbd>Cmd F</kbd><span>in-diff search</span></div>
           <div><kbd>Shift</kbd> + <kbd>wheel</kbd><span>horizontal diff scroll</span></div>
         </div>
       </div>
@@ -391,9 +397,12 @@
             <h3>Workspace &amp; app shortcuts</h3>
             <ul>
               <li><span class="keys"><kbd>Cmd T</kbd></span><span>Toggle the terminal drawer for the active repository</span></li>
+              <li><span class="keys"><kbd>Cmd O</kbd></span><span>Open a repository from the native File menu</span></li>
+              <li><span class="keys"><kbd>Cmd Shift T</kbd></span><span>Restore the most recently closed repository tab</span></li>
               <li><span class="keys"><kbd>Cmd ,</kbd></span><span>Open or close Settings</span></li>
               <li><span class="keys"><kbd>Cmd Q</kbd></span><span>Safe quit confirmation (Save, Don’t Save, Quit, Cancel)</span></li>
-              <li><span class="keys"><kbd>Cmd W</kbd></span><span>Dismiss a toast or the Settings overlay</span></li>
+              <li><span class="keys"><kbd>Cmd W</kbd></span><span>Close the active tab, or dismiss a toast / the Settings overlay</span></li>
+              <li><span class="keys"><kbd>Cmd H</kbd> / <kbd>Cmd Option H</kbd></span><span>Hide Coco / hide other apps</span></li>
               <li><span class="keys"><kbd>Cmd +</kbd> <kbd>Cmd −</kbd> <kbd>Cmd 0</kbd></span><span>Zoom the whole interface in, out or reset</span></li>
               <li><span class="keys"><kbd>Esc</kbd></span><span>Close Settings, modal dialogs and transient overlays</span></li>
             </ul>
@@ -405,16 +414,36 @@
               <li><span class="keys"><kbd>Cmd A</kbd></span><span>Check every file in both Unstaged and Staged</span></li>
               <li><span class="keys"><kbd>Cmd Enter</kbd></span><span>Stage checked unstaged files · focus Commit subject from Staged · commit with subject present</span></li>
               <li><span class="keys"><kbd>Cmd L</kbd></span><span>Toggle All Commits ↔ Local Changes (Ctrl+L stays vim pane navigation)</span></li>
-              <li><span class="keys"><kbd>Cmd K</kbd></span><span>Open Push Commits with commit messages, changed files and highlighted diff preview</span></li>
-              <li><span class="keys"><kbd>Cmd Shift K</kbd></span><span>Open Push Commits with Force push enabled</span></li>
-              <li><span class="keys"><kbd>Shift</kbd> + <kbd>wheel</kbd></span><span>Scroll diffs and push preview horizontally without scrolling vertically</span></li>
+              <li><span class="keys"><kbd>Cmd K</kbd></span><span>Open Local Changes, check all Staged rows and focus the Commit subject</span></li>
+              <li><span class="keys"><kbd>Cmd Option ←</kbd></span><span>From the Commit subject: jump to the first Unstaged row, or first Staged row when Unstaged is empty</span></li>
+              <li><span class="keys"><kbd>Esc</kbd> in composer</span><span>Leave Commit subject, Description, Amend or Commit and focus the Unstaged/Staged list</span></li>
+              <li><span class="keys"><kbd>Tab</kbd> / <kbd>Shift Tab</kbd></span><span>Commit composer flow: Subject → Description → Amend → Commit → Subject (reverse with Shift Tab)</span></li>
+              <li><span class="keys"><kbd>Enter</kbd> on Amend / Commit</span><span>Toggle Amend once / commit staged changes once (same action as click)</span></li>
+              <li><span class="keys"><kbd>Cmd Shift K</kbd></span><span>Open the Push Commits dialog with Force push unchecked</span></li>
+              <li><span class="keys"><kbd>Shift</kbd> + <kbd>wheel</kbd></span><span>Scroll diffs and push preview horizontally when content overflows, without scrolling vertically</span></li>
+            </ul>
+          </article>
+
+          <article class="keymap-card reveal">
+            <h3>Diff pane &amp; in-diff search</h3>
+            <ul>
+              <li><span class="keys"><kbd>st</kbd> <kbd>dis</kbd> <kbd>u</kbd></span><span>Stage, discard or unstage the focused diff line</span></li>
+              <li><span class="keys"><kbd>stall</kbd> <kbd>unst</kbd> <kbd>unall</kbd></span><span>Stage all, unstage file/folder or unstage all from the Files pane</span></li>
+              <li><span class="keys"><kbd>Cmd Option →</kbd></span><span>Select the first changed line in the diff</span></li>
+              <li><span class="keys"><kbd>↑</kbd> <kbd>↓</kbd> / <kbd>K</kbd> <kbd>J</kbd></span><span>Move the diff keyboard cursor</span></li>
+              <li><span class="keys"><kbd>Home</kbd> / <kbd>End</kbd> / <kbd>Page Up</kbd> / <kbd>Page Down</kbd></span><span>Jump to the start/end or move ten rows in the diff cursor</span></li>
+              <li><span class="keys"><kbd>Enter</kbd></span><span>Expand a focused <code>Load N lines</code> row or open the selected file</span></li>
+              <li><span class="keys"><kbd>Cmd F</kbd> / <kbd>/</kbd> / <kbd>?</kbd></span><span>Open in-diff search</span></li>
+              <li><span class="keys"><kbd>Enter</kbd> / <kbd>n</kbd> / <kbd>Shift N</kbd></span><span>Next/first match, previous match, next match</span></li>
+              <li><span class="keys"><kbd>Esc</kbd></span><span>Clear in-diff search and highlights</span></li>
+              <li><span class="keys"><kbd>Click</kbd></span><span>Place the keyboard cursor on a diff row to continue navigating</span></li>
             </ul>
           </article>
 
           <article class="keymap-card reveal">
             <h3>Search &amp; filters</h3>
             <ul>
-              <li><span class="keys"><kbd>Cmd F</kbd></span><span>Focus the commit-log search / filter</span></li>
+              <li><span class="keys"><kbd>Cmd F</kbd></span><span>Focus the commit-log search / filter, or open in-diff search when a diff has focus</span></li>
               <li><span class="keys"><kbd>Down</kbd> / <kbd>Enter</kbd></span><span>Jump from the commit filter to the first matching commit</span></li>
               <li><span class="keys"><kbd>Cmd A</kbd> <kbd>Cmd C</kbd> <kbd>Cmd X</kbd> <kbd>Cmd V</kbd></span><span>Select all, copy, cut and paste in search or text fields</span></li>
               <li><span class="keys"><kbd>Backspace</kbd></span><span>Delete from the query (or clear a full selection)</span></li>
@@ -495,7 +524,8 @@
           <h2>Pick your channel.<br>Restart to update.</h2>
           <p class="section-lead">Coco ships two GitHub Releases streams. Production follows tagged releases; Preview follows every build from <code>master</code>. Both are built by CI on macOS and carry a machine-readable update manifest.</p>
           <ul class="check-list updates-list">
-            <li><strong>Rex-style Settings window</strong> — two-pane layout with searchable sidebar categories (General, Appearance, Theme, Fonts, Sidebar, History, Clipboard, Developer), grouped cards and shared dropdown components. <kbd>Cmd F</kbd> searches; <kbd>Esc</kbd> clears then closes.</li>
+            <li><strong>Rex-style Settings window</strong> — two-pane layout with searchable sidebar categories (General, Appearance, Theme, Fonts, Sidebar, History, Clipboard, Shortcuts, Language, Developer), grouped cards and shared dropdown components. <kbd>Cmd F</kbd> searches; <kbd>Esc</kbd> clears then closes.</li>
+            <li><strong>Interface language</strong> — switch between English and Español in Settings → Language; the workspace, dialogs and native menus update immediately.</li>
             <li><strong>Channel selector in Settings</strong> — switch between Production and Preview at any time; the app moves itself to the selected stream.</li>
             <li><strong>Update automatically</strong> — checks shortly after launch, then every six hours, and downloads in the background while you work.</li>
             <li><strong>Verified before install</strong> — HTTPS download, SHA-256 + size check, bundle identifier / version / channel / commit validation.</li>
@@ -514,6 +544,8 @@
               <div class="mock-nav"><span class="mock-nav-dot accent-cyan"></span><span>Sidebar</span></div>
               <div class="mock-nav"><span class="mock-nav-dot accent-rose"></span><span>History</span></div>
               <div class="mock-nav"><span class="mock-nav-dot accent-violet"></span><span>Clipboard</span></div>
+              <div class="mock-nav"><span class="mock-nav-dot accent-amber"></span><span>Shortcuts</span></div>
+              <div class="mock-nav"><span class="mock-nav-dot accent-cyan"></span><span>Language</span></div>
               <div class="mock-nav"><span class="mock-nav-dot accent-amber"></span><span>Developer</span></div>
               <div class="mock-sidebar-foot"><span>Git Client 0.1.0</span><span>Esc to close</span></div>
             </aside>
@@ -532,7 +564,7 @@
             </div>
           </div>
           <div class="pipeline-mini">
-            <div class="pipe"><span class="pipe-tag">push master</span><strong>Preview</strong><span>rolling prerelease</span></div>
+            <div class="pipe"><span class="pipe-tag">push master</span><strong>Preview</strong><span>immutable per-run prerelease</span></div>
             <div class="pipe-arrow"><svg class="icon"><use href="#i-arrow"/></svg></div>
             <div class="pipe"><span class="pipe-tag">tag vX.Y.Z</span><strong>Production</strong><span>stable release</span></div>
             <div class="pipe-arrow"><svg class="icon"><use href="#i-arrow"/></svg></div>
@@ -588,7 +620,7 @@
           <article class="work-card reveal">
             <span class="step">02</span>
             <h3>Preview on master</h3>
-            <p>Every push to <code>master</code> builds a preview bundle, uploads a PR/download artifact, and replaces the rolling <code>preview</code> prerelease with a fixed asset name and fresh manifest.</p>
+            <p>Every push to <code>master</code> builds a preview bundle and publishes an immutable <code>preview-&lt;run&gt;</code> prerelease with a fixed asset name and manifest, then updates the public website's preview manifest.</p>
             <code class="work-cmd">0.1.0-preview.&lt;run&gt;</code>
           </article>
           <article class="work-card reveal">
@@ -613,8 +645,12 @@
           <div class="crate-stack" aria-label="Crate architecture">
             <div class="crate crate-app"><strong>gitclient-app</strong><span>window · splash · IPC · <code>coco</code> CLI</span></div>
             <div class="crate crate-ui"><strong>gitclient-ui</strong><span>GPUI workspace · settings · updater state</span></div>
-            <div class="crate crate-io"><strong>gitclient-adapters</strong><span>gix backend · commands · search · GitHub Releases</span></div>
-            <div class="crate crate-core"><strong>gitclient-core</strong><span>graph · conflict · rewrite plans · update selection</span></div>
+            <div class="crate crate-ui"><strong>gitclient-diff-component</strong><span>diff viewport · scrollbars · in-diff search</span></div>
+            <div class="crate crate-ui"><strong>gitclient-ui-foundation</strong><span>theme · fonts · typography · input · selectable</span></div>
+            <div class="crate crate-core"><strong>gitclient-shortcuts</strong><span>commands · shortcuts · i18n · native menus</span></div>
+            <div class="crate crate-core"><strong>gitclient-config</strong><span>config model · migration</span></div>
+            <div class="crate crate-io"><strong>gitclient-adapters</strong><span>gix backend · commands · CI · GitHub Releases</span></div>
+            <div class="crate crate-io"><strong>gitclient-core</strong><span>graph · conflict · rewrite plans · diff model · update selection</span></div>
           </div>
         </div>
       </div>
@@ -666,7 +702,7 @@
               <span class="dl-badge" id="dl-preview-version">0.1.0-preview.4 · build 4</span>
             </div>
             <h3>Preview build</h3>
-            <p>The latest build from <code>master</code>, replaced on every push. Pick the Preview channel in Settings to auto-update along this stream.</p>
+            <p>The latest build from <code>master</code>, published as an immutable per-run prerelease and served through this site's preview manifest. Pick the Preview channel in Settings to auto-update along this stream.</p>
             <a class="btn btn-ghost" id="dl-preview" href="downloads/GitClient-preview-macos-aarch64.zip" download="GitClient-preview-macos-aarch64.zip" data-channel="preview" data-fallback="downloads/GitClient-preview-macos-aarch64.zip" data-asset="GitClient-preview-macos-aarch64.zip">
               <svg class="icon"><use href="#i-download"/></svg> Download preview
             </a>
@@ -688,7 +724,7 @@
             </details>
             <details>
               <summary>Where are settings stored?</summary>
-              <p>In <code>~/.config/coco/config</code> (or <code>$XDG_CONFIG_HOME/coco/config</code>, or <code>$COCO_CONFIG</code> / legacy <code>$GITCLIENT_CONFIG</code>). Keys include <code>update-channel</code>, <code>auto-update</code>, <code>splash</code>, <code>sidebar</code>, <code>diff-view</code>, <code>font-zoom</code>, <code>ui-font</code>, <code>mono-font</code>, <code>theme</code> and panel sizes. Changes in the Settings panel are saved immediately.</p>
+              <p>In <code>~/.config/coco/config</code> (or <code>$XDG_CONFIG_HOME/coco/config</code>, or <code>$COCO_CONFIG</code> / legacy <code>$GITCLIENT_CONFIG</code>). Keys include <code>update-channel</code>, <code>auto-update</code>, <code>splash</code>, <code>sidebar</code>, <code>diff-view</code>, <code>font-zoom</code>, <code>ui-font</code>, <code>mono-font</code>, <code>theme</code>, <code>language</code>, <code>shortcuts</code> and panel sizes. Changes in the Settings panel are saved immediately.</p>
             </details>
             <details>
               <summary>Why can’t Coco write to /Applications?</summary>

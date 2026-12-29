@@ -30,11 +30,31 @@ Files:
 ## Feature docs
 
 - Keyboard navigation is maintained in `index.html` (`#keyboard`), including
-  Local Changes/Push shortcuts (`Cmd A`, `Cmd Enter`, `Cmd K`, `Cmd Shift K`,
-  `Cmd L`) and `Shift + wheel` horizontal diff scrolling.
+  native File menu shortcuts (`Cmd O`, `Cmd Shift T`, `Cmd W`), Local Changes
+  (`Cmd A`, `Cmd K` focuses the Commit subject, `Cmd Option Left` jumps from
+  the commit subject to the first Unstaged row or first Staged row when
+  Unstaged is empty, composer `Esc` returns to the file list, composer `Tab` /
+  `Shift+Tab` cycles Subject → Description → Amend → Commit, `Enter` on
+  Amend/Commit toggles amend or commits once, `Cmd Shift K` opens the Push
+  Commits dialog with Force push unchecked, `Cmd Enter`, `Cmd L`), diff
+  shortcuts (`st`, `dis`, `u`,
+  `stall`, `unst`, `unall`, `Cmd Alt Right` enters diff), in-diff search
+  (`Cmd F`, `/`, `?`, `Enter`, `n`, `Shift N`, `Esc`) and `Shift + wheel`
+  horizontal diff scrolling.
+- Push tag conflicts are confirmed before skipping: when selected tags already
+  exist on the remote with different commits, the Push dialog asks before
+  leaving those remote tags unchanged and pushing the branch plus new tags.
+- Preview builds publish immutable per-run prereleases (`preview-<run>`) and
+  update this site's `downloads/preview-manifest.json`; no rolling Git tag is
+  moved.
+- Latest feature copy covers the native File menu with persisted Open Recent and
+  Create New Local Repository, per-line staging, custom diff scrollbars, the
+  layered cherry-in-space intro splash, and the English/Español interface.
 - Settings is shown as the Rex-style two-pane window: searchable sidebar
   categories (General, Appearance, Theme, Fonts, Sidebar, History, Clipboard,
-  Developer) plus grouped cards and shared dropdowns.
+  Shortcuts, Language, Developer) plus grouped cards and shared dropdowns.
+- The architecture crate stack reflects the split workspace crates
+  (`diff-component`, `ui-foundation`, `shortcuts`, `config`).
 
 ## Deployment
 
@@ -69,3 +89,6 @@ Then commit the updated `downloads/` directory and `master`; Pages redeploys.
 The app repo's Preview build and Production release workflows run this script
 automatically after building and push the updated downloads here using the
 `GH_TOKEN` repository secret (which needs write access to both repositories).
+Preview CI keeps each `<base>-preview.<run>` build under an immutable
+`preview-<run>` release tag and updates `downloads/preview-manifest.json` here;
+there is no force-moved rolling `preview` tag.
