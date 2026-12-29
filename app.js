@@ -72,9 +72,25 @@
   var showcaseButton = document.getElementById('showcase-shot');
   var showcaseTitle = document.getElementById('showcase-title');
   var showcaseCaption = document.getElementById('showcase-caption');
+  var showcaseStage = document.getElementById('showcase-stage');
+  var anatomyLines = document.getElementById('anatomy-lines');
+  var anatomyHotspots = document.getElementById('anatomy-hotspots');
+  var anatomyPanel = document.getElementById('anatomy-panel');
+  var anatomyCallout = document.getElementById('anatomy-callout');
   var showcaseGhost = null;
   var showcaseShotRequest = 0;
   var showcaseResizeObserver = null;
+
+  function syncShowcaseStage() {
+    if (!showcaseStage || !showcaseImg) return;
+    var width = showcaseImg.naturalWidth || 1600;
+    var height = showcaseImg.naturalHeight || 1001;
+    if (!width || !height) return;
+    var ratio = width / height;
+    showcaseStage.style.aspectRatio = width + ' / ' + height;
+    showcaseStage.style.maxWidth = Math.round(690 * ratio) + 'px';
+    positionAnatomyLine();
+  }
 
   function shotForTab(tab) {
     return currentThemeName() === 'light'
@@ -156,6 +172,198 @@
       showcaseIndicator.offsetWidth;
       showcaseIndicator.classList.remove('no-transition');
     }
+  }
+
+  // Graph anatomy annotations: hotspots over the synthetic graph screenshot
+  // draw a leader line to an explanation box outside the app window.
+  var ANATOMY_POINTS = [
+    {
+      id: 'long-start',
+      x: 19.19,
+      y: 9.19,
+      badge: 'Long edge · start',
+      title: 'LONG EDGE start: parent 32 rows down',
+      body: "This commit's parent is 32 rows below, so Coco collapses the hidden span into a short diagonal ending in a down arrow. The arrow marks an edge, not a branch or a commit."
+    },
+    {
+      id: 'octopus',
+      x: 19.19,
+      y: 13.99,
+      badge: 'Octopus merge',
+      title: 'Octopus merge: 4 parents fan out',
+      body: 'One merge commit dot connects to four parents: the mainline plus three topic branch heads. Extra parents fan out to the right and each gets its own lane.'
+    },
+    {
+      id: 'converge',
+      x: 19.19,
+      y: 23.58,
+      badge: 'Lane convergence',
+      title: 'Shared parent: every topic lane meets at one dot',
+      body: 'Topic A, B and C all converge on the same parent commit. Lanes always rejoin at a commit dot, never at a bare line intersection.'
+    },
+    {
+      id: 'long-end',
+      x: 19.19,
+      y: 85.91,
+      badge: 'Long edge · end',
+      title: 'LONG EDGE end: parent reconnects here',
+      body: 'One row before this parent dot, upward arrows show where hidden long edges from the children above reconnect. Click either arrow to open the far endpoint in a read-only commit window.'
+    }
+  ];
+  var anatomyHotspotByPoint = {};
+  var activeAnatomyPoint = null;
+  var pinnedAnatomyPoint = null;
+
+  function showAnatomyHint() {
+    if (!anatomyCallout) return;
+    while (anatomyCallout.firstChild) anatomyCallout.removeChild(anatomyCallout.firstChild);
+    var hint = document.createElement('span');
+    hint.className = 'anatomy-callout-hint';
+    hint.textContent = 'Hover or focus a pulsing marker on the graph to trace what that commit or edge means.';
+    anatomyCallout.appendChild(hint);
+  }
+
+  function clearAnatomyLine() {
+    if (!anatomyLines) return;
+    while (anatomyLines.firstChild) anatomyLines.removeChild(anatomyLines.firstChild);
+  }
+
+  function positionAnatomyLine() {
+    if (!anatomyLines) return;
+    if (!showcaseStage || !activeAnatomyPoint || !anatomyCallout || !anatomyPanel || anatomyPanel.hidden) {
+      clearAnatomyLine();
+      return;
+    }
+    var hotspot = anatomyHotspotByPoint[activeAnatomyPoint.id];
+    if (!hotspot) return;
+    var stageRect = showcaseStage.getBoundingClientRect();
+    var hotspotRect = hotspot.getBoundingClientRect();
+    var calloutRect = anatomyCallout.getBoundingClientRect();
+    if (!stageRect.width || !stageRect.height) return;
+    var x1 = hotspotRect.left + hotspotRect.width / 2 - stageRect.left;
+    var y1 = hotspotRect.top + hotspotRect.height / 2 - stageRect.top;
+    var boxLeft = calloutRect.left - stageRect.left;
+    var boxRight = calloutRect.right - stageRect.left;
+    var x2 = Math.min(Math.max(x1, boxLeft + 22), boxRight - 22);
+    var y2 = calloutRect.top - stageRect.top - 2;
+    anatomyLines.setAttribute('width', stageRect.width);
+    anatomyLines.setAttribute('height', stageRect.height);
+    anatomyLines.setAttribute('viewBox', '0 0 ' + stageRect.width + ' ' + stageRect.height);
+    clearAnatomyLine();
+    var ns = 'http://www.w3.org/2000/svg';
+    var line = document.createElementNS(ns, 'line');
+    line.setAttribute('x1', x1.toFixed(1));
+    line.setAttribute('y1', y1.toFixed(1));
+    line.setAttribute('x2', x2.toFixed(1));
+    line.setAttribute('y2', y2.toFixed(1));
+    line.setAttribute('class', 'anatomy-line');
+    anatomyLines.appendChild(line);
+    var ring = document.createElementNS(ns, 'circle');
+    ring.setAttribute('cx', x2.toFixed(1));
+    ring.setAttribute('cy', y2.toFixed(1));
+    ring.setAttribute('r', '7');
+    ring.setAttribute('class', 'anatomy-line-ring');
+    anatomyLines.appendChild(ring);
+    var dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('cx', x2.toFixed(1));
+    dot.setAttribute('cy', y2.toFixed(1));
+    dot.setAttribute('r', '4');
+    dot.setAttribute('class', 'anatomy-line-dot');
+    anatomyLines.appendChild(dot);
+  }
+
+  function buildAnatomyHotspots() {
+    if (!anatomyHotspots || anatomyHotspots.childNodes.length) return;
+    ANATOMY_POINTS.forEach(function (point) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'anatomy-hotspot';
+      button.style.left = point.x + '%';
+      button.style.top = point.y + '%';
+      button.dataset.anatomy = point.id;
+      button.setAttribute('aria-label', point.badge + ': ' + point.title + '. ' + point.body);
+      button.addEventListener('mouseenter', function () {
+        if (!pinnedAnatomyPoint) activateAnatomyPoint(point, button);
+      });
+      button.addEventListener('mouseleave', function () {
+        if (!pinnedAnatomyPoint) deactivateAnatomyPoint();
+      });
+      button.addEventListener('focus', function () {
+        if (!pinnedAnatomyPoint) activateAnatomyPoint(point, button);
+      });
+      button.addEventListener('blur', function () {
+        if (!pinnedAnatomyPoint) deactivateAnatomyPoint();
+      });
+      button.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (pinnedAnatomyPoint === point.id) {
+          pinnedAnatomyPoint = null;
+          deactivateAnatomyPoint();
+        } else {
+          pinnedAnatomyPoint = point.id;
+          activateAnatomyPoint(point, button);
+        }
+      });
+      anatomyHotspots.appendChild(button);
+      anatomyHotspotByPoint[point.id] = button;
+    });
+  }
+
+  function activateAnatomyPoint(point, hotspot) {
+    if (!anatomyCallout || !anatomyPanel || anatomyPanel.hidden) return;
+    activeAnatomyPoint = point;
+    Array.prototype.forEach.call(anatomyHotspots.querySelectorAll('.anatomy-hotspot'), function (el) {
+      el.classList.toggle('is-active', el === hotspot);
+    });
+    while (anatomyCallout.firstChild) anatomyCallout.removeChild(anatomyCallout.firstChild);
+    anatomyCallout.classList.add('is-active');
+    var head = document.createElement('div');
+    head.className = 'anatomy-callout-head';
+    var badge = document.createElement('span');
+    badge.className = 'anatomy-callout-badge';
+    badge.textContent = point.badge;
+    head.appendChild(badge);
+    var title = document.createElement('span');
+    title.className = 'anatomy-callout-title';
+    title.textContent = point.title;
+    head.appendChild(title);
+    anatomyCallout.appendChild(head);
+    var body = document.createElement('p');
+    body.className = 'anatomy-callout-body';
+    body.textContent = point.body;
+    anatomyCallout.appendChild(body);
+    positionAnatomyLine();
+    window.requestAnimationFrame(positionAnatomyLine);
+  }
+
+  function deactivateAnatomyPoint() {
+    activeAnatomyPoint = null;
+    if (anatomyHotspots) {
+      Array.prototype.forEach.call(anatomyHotspots.querySelectorAll('.anatomy-hotspot'), function (el) {
+        el.classList.remove('is-active');
+      });
+    }
+    clearAnatomyLine();
+    if (anatomyCallout) {
+      anatomyCallout.classList.remove('is-active');
+      showAnatomyHint();
+    }
+  }
+
+  function setShowcaseAnatomy(enabled) {
+    if (!anatomyPanel || !anatomyHotspots) return;
+    anatomyPanel.hidden = !enabled;
+    anatomyHotspots.hidden = !enabled;
+    if (!enabled) {
+      pinnedAnatomyPoint = null;
+      deactivateAnatomyPoint();
+      return;
+    }
+    buildAnatomyHotspots();
+    pinnedAnatomyPoint = null;
+    deactivateAnatomyPoint();
+    syncShowcaseStage();
   }
 
   function applyThemeImages() {
@@ -248,8 +456,15 @@
       if (showcaseCaption) showcaseCaption.textContent = tab.dataset.caption;
       animateShowcaseCaption();
       setShowcaseShot(shot, true);
+      setShowcaseAnatomy(tab.hasAttribute('data-anatomy'));
     });
   });
+  if (showcaseImg) {
+    showcaseImg.addEventListener('load', syncShowcaseStage);
+    if (showcaseImg.complete) syncShowcaseStage();
+  }
+  window.addEventListener('resize', positionAnatomyLine);
+  setShowcaseAnatomy(!!(showcaseActiveTab && showcaseActiveTab.hasAttribute('data-anatomy')));
 
   // Lightbox for screenshots.
   var lightbox = document.getElementById('lightbox');

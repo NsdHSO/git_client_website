@@ -240,14 +240,23 @@
             <button class="tab" type="button" role="tab" aria-selected="false" data-shot="assets/shot-linux.png" data-shot-light="assets/shot-linux-light.png" data-title="linux (forks) — 1.53 million commits" data-caption="The Linux repository opens with the bounded first page while exact layout, worktree status, avatars and search index build in the background.">
               Linux-scale history
             </button>
-            <button class="tab" type="button" role="tab" aria-selected="false" data-shot="assets/graph-top.png" data-shot-light="assets/graph-top-light.png" data-title="Graph legend fixture — long edges and octopus merges" data-caption="Raw graph rendering without annotations: long-edge arrow stubs, linear rails, an octopus merge and branch lanes converging on shared parents.">
+            <button class="tab" type="button" role="tab" aria-selected="false" data-anatomy="true" data-shot="assets/graph-anatomy.png" data-shot-light="assets/graph-anatomy-light.png" data-title="Graph anatomy — long edges, octopus merge and lane convergence" data-caption="Synthetic anatomy repository: hover or tap a pulsing marker to trace a long-edge start and reconnect, the 4-parent octopus merge, and the shared parent where topic lanes converge.">
               Graph anatomy
             </button>
           </div>
           <figure class="showcase-frame">
-            <button class="shot-button" type="button" id="showcase-shot" data-lightbox="assets/shot-latest-ui.png" data-lightbox-light="assets/shot-latest-ui-light.png" aria-label="Enlarge screenshot">
-              <img id="showcase-img" src="assets/shot-latest-ui.png" alt="Coco latest workspace UI using the synthetic Meridian mock repository, with commit history, side-by-side diff search and file tree" width="1600" height="1001" loading="lazy">
-            </button>
+            <div class="showcase-stage" id="showcase-stage">
+              <button class="shot-button" type="button" id="showcase-shot" data-lightbox="assets/shot-latest-ui.png" data-lightbox-light="assets/shot-latest-ui-light.png" aria-label="Enlarge screenshot">
+                <img id="showcase-img" src="assets/shot-latest-ui.png" alt="Coco latest workspace UI using the synthetic Meridian mock repository, with commit history, side-by-side diff search and file tree" width="1600" height="1001" loading="lazy">
+              </button>
+              <svg class="anatomy-lines" id="anatomy-lines" aria-hidden="true"></svg>
+              <div class="anatomy-hotspots" id="anatomy-hotspots" role="group" aria-label="Graph anatomy markers" hidden></div>
+            </div>
+            <div class="anatomy-panel" id="anatomy-panel" hidden>
+              <div class="anatomy-callout" id="anatomy-callout" role="status" aria-live="polite">
+                <span class="anatomy-callout-hint">Hover or focus a pulsing marker on the graph to trace what that commit or edge means.</span>
+              </div>
+            </div>
             <figcaption>
               <strong id="showcase-title">Latest UI — commit history, side-by-side diff and file tree</strong>
               <span id="showcase-caption">Latest workspace design, shown with the synthetic Meridian mock repository: history-column chooser, ref and tag badges, expandable diff gaps, in-diff search, per-line staging and the file tree.</span>
