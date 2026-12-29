@@ -47,12 +47,19 @@ Files:
 - Preview builds publish immutable per-run prereleases (`preview-<run>`) and
   update this site's `downloads/preview-manifest.json`; no rolling Git tag is
   moved.
+- The showcase adds a new dark/light screenshot pair
+  (`assets/shot-workspace.png`, `assets/shot-workspace-light.png`) of the latest
+  UI/UX with history columns, side-by-side diff search and the file tree; the
+  `Latest UI` tab is active by default.
 - Latest feature copy covers the native File menu with persisted Open Recent and
-  Create New Local Repository, per-line staging, custom diff scrollbars, the
-  layered cherry-in-space intro splash, and the English/Español interface.
-- Settings is shown as the Rex-style two-pane window: searchable sidebar
-  categories (General, Appearance, Theme, Fonts, Sidebar, History, Clipboard,
-  Shortcuts, Language, Developer) plus grouped cards and shared dropdowns.
+  Create New Local Repository, configurable history columns, per-line staging,
+  custom diff scrollbars, the layered cherry-in-space intro splash, and the
+  English/Español interface.
+- Settings is shown as the Rex-style two-pane window with full light-theme
+  styling: searchable sidebar categories (General, Appearance, Theme, Fonts,
+  Sidebar, History, Clipboard, Shortcuts, Language, Developer) plus grouped
+  cards and shared dropdowns. The illustration no longer stays dark-only on the
+  light theme.
 - The architecture crate stack reflects the split workspace crates
   (`diff-component`, `ui-foundation`, `shortcuts`, `config`).
 

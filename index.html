@@ -62,6 +62,11 @@
         <span class="brand-tag">coco</span>
       </a>
       <div class="header-right">
+        <button class="search-trigger" id="search-trigger" type="button" aria-label="Search the site" aria-haspopup="dialog" aria-keyshortcuts="Meta+F Control+F" title="Search the site (⌘F)">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <span class="search-trigger-label">Search</span>
+          <kbd class="search-trigger-kbd">⌘F</kbd>
+        </button>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
           <svg class="icon theme-icon theme-icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
           <svg class="icon theme-icon theme-icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
@@ -224,7 +229,10 @@
         <div class="showcase reveal">
           <div class="showcase-tabs" role="tablist" aria-label="Screenshots">
             <span class="tab-indicator" aria-hidden="true"></span>
-            <button class="tab is-active" type="button" role="tab" aria-selected="true" data-shot="assets/shot-graph.png" data-shot-light="assets/shot-graph-light.png" data-title="zed (forks) — commit graph, refs sidebar, avatars and diff controls" data-caption="The main workspace: branch tree, graph with colored lanes and badges, author avatars, and detail tabs for Commit, Changes and File Tree.">
+            <button class="tab is-active" type="button" role="tab" aria-selected="true" data-shot="assets/shot-workspace.png" data-shot-light="assets/shot-workspace-light.png" data-title="Latest UI — commit history, side-by-side diff and file tree" data-caption="Latest workspace design: history-column chooser, ref and tag badges, expandable diff gaps, in-diff search, per-line staging and the file tree.">
+              Latest UI
+            </button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-shot="assets/shot-graph.png" data-shot-light="assets/shot-graph-light.png" data-title="zed (forks) — commit graph, refs sidebar, avatars and diff controls" data-caption="The main workspace: branch tree, graph with colored lanes and badges, author avatars, and detail tabs for Commit, Changes and File Tree.">
               History graph
             </button>
             <button class="tab" type="button" role="tab" aria-selected="false" data-shot="assets/shot-linux.png" data-shot-light="assets/shot-linux-light.png" data-title="linux (forks) — 1.53 million commits" data-caption="The Linux repository opens with the bounded first page while exact layout, worktree status, avatars and search index build in the background.">
@@ -235,12 +243,12 @@
             </button>
           </div>
           <figure class="showcase-frame">
-            <button class="shot-button" type="button" id="showcase-shot" data-lightbox="assets/shot-graph.png" aria-label="Enlarge screenshot">
-              <img id="showcase-img" src="assets/shot-graph.png" alt="Coco commit history graph" width="1100" height="741" loading="lazy">
+            <button class="shot-button" type="button" id="showcase-shot" data-lightbox="assets/shot-workspace.png" data-lightbox-light="assets/shot-workspace-light.png" aria-label="Enlarge screenshot">
+              <img id="showcase-img" src="assets/shot-workspace.png" alt="Coco latest workspace UI with commit history, side-by-side diff and file tree" width="1600" height="1001" loading="lazy">
             </button>
             <figcaption>
-              <strong id="showcase-title">zed (forks) — commit graph, refs sidebar, avatars and diff controls</strong>
-              <span id="showcase-caption">The main workspace: branch tree, graph with colored lanes and badges, author avatars, and detail tabs for Commit, Changes and File Tree.</span>
+              <strong id="showcase-title">Latest UI — commit history, side-by-side diff and file tree</strong>
+              <span id="showcase-caption">Latest workspace design: history-column chooser, ref and tag badges, expandable diff gaps, in-diff search, per-line staging and the file tree.</span>
             </figcaption>
           </figure>
         </div>
@@ -321,6 +329,7 @@
             <ul class="check-list">
               <li><strong>Refs sidebar</strong> — Branches, Remotes, Tags, Agents, Stashes, Submodules; collapsible folders; instant filter.</li>
               <li><strong>Commit search</strong> — free-text, regex, case sensitivity, branch / user / date range, first-parent, include agent worktrees.</li>
+              <li><strong>History columns</strong> — toggle <code>Graph</code>, <code>Message</code>, <code>Author</code> and <code>Date</code> from the columns dropdown; the choice persists in config and the menu is keyboard-navigable.</li>
               <li><strong>Commit details</strong> — Message, Changes, File Tree, Commit ↔ Local, Head → Commit, Remote → Commit, branch comparisons.</li>
               <li><strong>Diffs</strong> — unified or side-by-side, sticky gutters, custom draggable vertical and horizontal scrollbars, in-diff search, keyboard cursor, per-line stage/unstage/discard, file tree navigation, line numbers and bounded rendering for huge diffs.</li>
               <li><strong>Read-only commit windows</strong> — open any revision beside the log; walk parents, endpoints and changed files.</li>
@@ -457,6 +466,8 @@
               <li><span class="keys"><kbd>Ctrl</kbd> + <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></span><span>Move focus across sidebar, commits, changed files and diff</span></li>
               <li><span class="keys"><kbd>Ctrl</kbd> + <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></span><span>Vim-style spatial pane navigation</span></li>
               <li><span class="keys"><kbd>Cmd Option</kbd> + arrows / <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></span><span>Alternative macOS pane navigation</span></li>
+              <li><span class="keys"><kbd>Cmd Option ←</kbd> / <kbd>→</kbd></span><span>Changes / Local Changes: focus the diff and first changed line; press ← twice within 450 ms to jump to the sidebar. From Commit subject, ← jumps to the first file; from the file list, → focuses Commit subject.</span></li>
+              <li><span class="keys"><kbd>Cmd Option ↑</kbd></span><span>From the terminal, jump back to the sidebar's All Commits button</span></li>
               <li><span class="keys"><kbd>←</kbd> from search</span><span>Return focus to the sidebar search input; moving right lands on the first filtered commit</span></li>
               <li><span class="keys"><kbd>Focus ring</kbd></span><span>The active pane is outlined so keyboard focus is always visible</span></li>
             </ul>
@@ -763,6 +774,25 @@
       <p class="footer-note">Benchmarks measured on a release build, Apple M1 Pro, against a 1,531,069-commit Linux fixture. Screenshots show the real app.</p>
     </div>
   </footer>
+
+  <dialog class="search-dialog" id="site-search" aria-labelledby="site-search-label">
+    <div class="search-bar">
+      <svg class="icon search-bar-icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <label class="sr-only" id="site-search-label" for="site-search-input">Search the site</label>
+      <input id="site-search-input" type="search" placeholder="Search features, shortcuts, FAQ…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="site-search-results" aria-autocomplete="list">
+      <button class="search-close" id="site-search-close" type="button" aria-label="Close search"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-meta-row">
+      <span class="search-status" id="site-search-status" role="status" aria-live="polite">Jump to a section</span>
+      <span class="search-scope">Everything on this page</span>
+    </div>
+    <div class="search-results" id="site-search-results" role="listbox" aria-label="Search results"></div>
+    <div class="search-footer" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> open</span>
+      <span><kbd>esc</kbd> close</span>
+    </div>
+  </dialog>
 
   <dialog class="lightbox" id="lightbox" aria-label="Image preview">
     <button class="lightbox-close" type="button" aria-label="Close preview">×</button>
