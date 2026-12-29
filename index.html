@@ -240,7 +240,7 @@
             <button class="tab" type="button" role="tab" aria-selected="false" data-shot="assets/shot-linux.png" data-shot-light="assets/shot-linux-light.png" data-title="linux (forks) — 1.53 million commits" data-caption="The Linux repository opens with the bounded first page while exact layout, worktree status, avatars and search index build in the background.">
               Linux-scale history
             </button>
-            <button class="tab" type="button" role="tab" aria-selected="false" data-anatomy="true" data-shot="assets/graph-anatomy.png" data-shot-light="assets/graph-anatomy-light.png" data-title="Graph anatomy — long edges, octopus merge and lane convergence" data-caption="Synthetic anatomy repository: hover or tap a pulsing marker to trace a long-edge start and reconnect, the 4-parent octopus merge, and the shared parent where topic lanes converge.">
+            <button class="tab" type="button" role="tab" aria-selected="false" data-anatomy="true" data-shot="assets/graph-anatomy.png" data-shot-light="assets/graph-anatomy-light.png" data-title="Graph anatomy — long edges, octopus merge and lane convergence" data-caption="Synthetic anatomy repository: play the guided tour or step through long-edge starts and reconnects, the 4-parent octopus merge, and the shared parent where topic lanes converge.">
               Graph anatomy
             </button>
           </div>
@@ -249,12 +249,44 @@
               <button class="shot-button" type="button" id="showcase-shot" data-lightbox="assets/shot-latest-ui.png" data-lightbox-light="assets/shot-latest-ui-light.png" aria-label="Enlarge screenshot">
                 <img id="showcase-img" src="assets/shot-latest-ui.png" alt="Coco latest workspace UI using the synthetic Meridian mock repository, with commit history, side-by-side diff search and file tree" width="1600" height="1001" loading="lazy">
               </button>
-              <svg class="anatomy-lines" id="anatomy-lines" aria-hidden="true"></svg>
+              <div class="anatomy-spotlight" id="anatomy-spotlight" aria-hidden="true"></div>
+              <svg class="anatomy-lines" id="anatomy-lines" aria-hidden="true">
+                <path class="anatomy-line-under" id="anatomy-line-under" pathLength="1"></path>
+                <path class="anatomy-line" id="anatomy-line" pathLength="1"></path>
+                <circle class="anatomy-line-ring" id="anatomy-line-ring" r="8"></circle>
+                <circle class="anatomy-line-dot" id="anatomy-line-dot" r="4"></circle>
+              </svg>
               <div class="anatomy-hotspots" id="anatomy-hotspots" role="group" aria-label="Graph anatomy markers" hidden></div>
             </div>
-            <div class="anatomy-panel" id="anatomy-panel" hidden>
-              <div class="anatomy-callout" id="anatomy-callout" role="status" aria-live="polite">
-                <span class="anatomy-callout-hint">Hover or focus a pulsing marker on the graph to trace what that commit or edge means.</span>
+            <div class="anatomy-panel" id="anatomy-panel" role="region" aria-label="Graph anatomy guided tour" hidden>
+              <div class="anatomy-progress" aria-hidden="true"><span id="anatomy-progress-bar"></span></div>
+              <div class="anatomy-callout is-empty" id="anatomy-callout" role="status" aria-live="polite">
+                <span class="anatomy-callout-hint" id="anatomy-callout-hint">Select a numbered step or marker to inspect the graph, or press Play tour.</span>
+                <div class="anatomy-callout-content" id="anatomy-callout-content">
+                  <div class="anatomy-callout-head">
+                    <span class="anatomy-callout-badge" id="anatomy-badge"></span>
+                    <span class="anatomy-callout-meta" id="anatomy-meta"></span>
+                  </div>
+                  <h3 class="anatomy-callout-title" id="anatomy-callout-title"></h3>
+                  <p class="anatomy-callout-body" id="anatomy-callout-body"></p>
+                </div>
+                <button class="anatomy-callout-close" id="anatomy-close" type="button" aria-label="Close anatomy annotation">×</button>
+              </div>
+              <div class="anatomy-toolbar">
+                <div class="anatomy-steps" id="anatomy-steps" role="group" aria-label="Anatomy steps"></div>
+                <div class="anatomy-controls">
+                  <button class="anatomy-nav anatomy-prev" id="anatomy-prev" type="button" aria-label="Previous anatomy step">
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+                  </button>
+                  <span class="anatomy-counter" id="anatomy-counter" aria-live="polite">1 / 4</span>
+                  <button class="anatomy-nav" id="anatomy-next" type="button" aria-label="Next anatomy step">
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+                  </button>
+                  <button class="anatomy-play" id="anatomy-play" type="button" aria-pressed="false">
+                    <span class="anatomy-play-icon" aria-hidden="true"></span>
+                    <span id="anatomy-play-label">Play tour</span>
+                  </button>
+                </div>
               </div>
             </div>
             <figcaption>

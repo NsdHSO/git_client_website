@@ -79,9 +79,11 @@ Files:
 - The `Graph anatomy` tab uses new dark/light captures from a synthetic
   `graph-anatomy` repository (`assets/graph-anatomy.png`,
   `assets/graph-anatomy-light.png`) whose commits label long-edge starts and
-  reconnects, a 4-parent octopus merge and lane convergence. Hovering, tapping
-  or keyboard-focusing a pulsing marker draws a leader line to an explanation
-  box below the app window.
+  reconnects, a 4-parent octopus merge and lane convergence. A guided tour
+  auto-advances (and pauses while the image or panel is hovered/focused);
+  numbered markers, step buttons, arrow keys, prev/next and play/pause controls
+  select steps, drawing an animated leader line and spotlight to an explanation
+  card below the app window. Hovering markers never changes the selection.
 - Latest feature copy covers the native File menu with persisted Open Recent and
   Create New Local Repository, configurable history columns, per-line staging,
   custom diff scrollbars, the layered cherry-in-space intro splash, and the

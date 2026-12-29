@@ -89,7 +89,7 @@
     var ratio = width / height;
     showcaseStage.style.aspectRatio = width + ' / ' + height;
     showcaseStage.style.maxWidth = Math.round(690 * ratio) + 'px';
-    positionAnatomyLine();
+    positionAnatomyLine(false);
   }
 
   function shotForTab(tab) {
@@ -174,180 +174,384 @@
     }
   }
 
-  // Graph anatomy annotations: hotspots over the synthetic graph screenshot
-  // draw a leader line to an explanation box outside the app window.
+  // Graph anatomy explorer: a guided tour over the synthetic graph screenshot.
   var ANATOMY_POINTS = [
     {
       id: 'long-start',
       x: 19.19,
       y: 9.19,
+      indexLabel: '01',
+      stepLabel: 'Long edge start',
       badge: 'Long edge · start',
-      title: 'LONG EDGE start: parent 32 rows down',
-      body: "This commit's parent is 32 rows below, so Coco collapses the hidden span into a short diagonal ending in a down arrow. The arrow marks an edge, not a branch or a commit."
+      title: 'Where a long edge begins',
+      meta: '467167b · row 1 · 1 parent · parent 32 rows below',
+      body: "This commit's parent sits 32 rows below. Coco compresses the gap into a diagonal ending in a downward arrow — an edge, not a branch or commit."
     },
     {
       id: 'octopus',
       x: 19.19,
       y: 13.99,
+      indexLabel: '02',
+      stepLabel: 'Octopus merge',
       badge: 'Octopus merge',
-      title: 'Octopus merge: 4 parents fan out',
-      body: 'One merge commit dot connects to four parents: the mainline plus three topic branch heads. Extra parents fan out to the right and each gets its own lane.'
+      title: 'Four parents, one commit',
+      meta: '354ebf5 · row 3 · 4 parents',
+      body: 'This merge joins the mainline with three topic heads. Each extra parent fans out into its own lane, and every lane converges below.'
     },
     {
       id: 'converge',
       x: 19.19,
       y: 23.58,
+      indexLabel: '03',
+      stepLabel: 'Convergence',
       badge: 'Lane convergence',
-      title: 'Shared parent: every topic lane meets at one dot',
-      body: 'Topic A, B and C all converge on the same parent commit. Lanes always rejoin at a commit dot, never at a bare line intersection.'
+      title: 'Three topics, one parent',
+      meta: '4c79a30 · row 7 · shared parent',
+      body: 'Topics A, B and C rejoin at the same parent commit. Lanes meet at a commit dot, never at a bare line crossing.'
     },
     {
       id: 'long-end',
       x: 19.19,
       y: 85.91,
+      indexLabel: '04',
+      stepLabel: 'Long edge end',
       badge: 'Long edge · end',
-      title: 'LONG EDGE end: parent reconnects here',
-      body: 'One row before this parent dot, upward arrows show where hidden long edges from the children above reconnect. Click either arrow to open the far endpoint in a read-only commit window.'
+      title: 'Where the hidden edge rejoins',
+      meta: 'e69642a · row 33 · 2 long edges',
+      body: 'Upward arrows above this parent mark where long edges from the children above reconnect. Each arrow points back to its child endpoint.'
     }
   ];
+  var ANATOMY_TOUR_MS = 4500;
+  var anatomySpotlight = document.getElementById('anatomy-spotlight');
+  var anatomyLineUnder = document.getElementById('anatomy-line-under');
+  var anatomyLine = document.getElementById('anatomy-line');
+  var anatomyLineDot = document.getElementById('anatomy-line-dot');
+  var anatomyLineRing = document.getElementById('anatomy-line-ring');
+  var anatomyStepsEl = document.getElementById('anatomy-steps');
+  var anatomyPrev = document.getElementById('anatomy-prev');
+  var anatomyNext = document.getElementById('anatomy-next');
+  var anatomyPlay = document.getElementById('anatomy-play');
+  var anatomyPlayLabel = document.getElementById('anatomy-play-label');
+  var anatomyCounter = document.getElementById('anatomy-counter');
+  var anatomyProgressBar = document.getElementById('anatomy-progress-bar');
+  var anatomyClose = document.getElementById('anatomy-close');
+  var anatomyCalloutHint = document.getElementById('anatomy-callout-hint');
+  var anatomyCalloutContent = document.getElementById('anatomy-callout-content');
+  var anatomyBadge = document.getElementById('anatomy-badge');
+  var anatomyMeta = document.getElementById('anatomy-meta');
+  var anatomyTitle = document.getElementById('anatomy-callout-title');
+  var anatomyBody = document.getElementById('anatomy-callout-body');
   var anatomyHotspotByPoint = {};
-  var activeAnatomyPoint = null;
-  var pinnedAnatomyPoint = null;
+  var anatomyStepByIndex = {};
+  var anatomyIndex = -1;
+  var anatomyTourWanted = false;
+  var anatomyTourHeld = false;
+  var anatomyTourTimer = 0;
+  var anatomyInView = true;
+  var anatomyCompactQuery = window.matchMedia ? window.matchMedia('(max-width: 640px)') : null;
 
-  function showAnatomyHint() {
-    if (!anatomyCallout) return;
-    while (anatomyCallout.firstChild) anatomyCallout.removeChild(anatomyCallout.firstChild);
-    var hint = document.createElement('span');
-    hint.className = 'anatomy-callout-hint';
-    hint.textContent = 'Hover or focus a pulsing marker on the graph to trace what that commit or edge means.';
-    anatomyCallout.appendChild(hint);
+  function isCompactAnatomy() {
+    return !!(anatomyCompactQuery && anatomyCompactQuery.matches);
+  }
+
+  function clearAnatomyTimer() {
+    if (anatomyTourTimer) {
+      window.clearTimeout(anatomyTourTimer);
+      anatomyTourTimer = 0;
+    }
+  }
+
+  function anatomyContains(node) {
+    return !!(
+      node &&
+      ((showcaseStage && showcaseStage.contains(node)) || (anatomyPanel && anatomyPanel.contains(node)))
+    );
+  }
+
+  function anatomyCanTour() {
+    return !!(
+      anatomyPanel &&
+      !anatomyPanel.hidden &&
+      anatomyTourWanted &&
+      !anatomyTourHeld &&
+      anatomyInView &&
+      !document.hidden
+    );
+  }
+
+  function setAnatomyTourUi() {
+    if (anatomyPlay) {
+      anatomyPlay.setAttribute('aria-pressed', anatomyTourWanted ? 'true' : 'false');
+      anatomyPlay.setAttribute('aria-label', anatomyTourWanted ? 'Pause guided anatomy tour' : 'Play guided anatomy tour');
+    }
+    if (anatomyPlayLabel) anatomyPlayLabel.textContent = anatomyTourWanted ? 'Pause tour' : 'Play tour';
+  }
+
+  function scheduleAnatomyTour() {
+    clearAnatomyTimer();
+    if (!anatomyCanTour()) return;
+    anatomyTourTimer = window.setTimeout(function () {
+      anatomyTourTimer = 0;
+      if (!anatomyCanTour()) return;
+      var nextIndex = anatomyIndex < 0 ? 0 : (anatomyIndex + 1) % ANATOMY_POINTS.length;
+      selectAnatomyStep(nextIndex, { animate: true });
+      scheduleAnatomyTour();
+    }, ANATOMY_TOUR_MS);
+  }
+
+  function pauseAnatomyTour() {
+    anatomyTourWanted = false;
+    clearAnatomyTimer();
+    setAnatomyTourUi();
+  }
+
+  function startAnatomyTour() {
+    if (!anatomyPanel || anatomyPanel.hidden) return;
+    anatomyTourWanted = true;
+    anatomyTourHeld = false;
+    setAnatomyTourUi();
+    if (anatomyIndex < 0) selectAnatomyStep(0, { animate: true });
+    scheduleAnatomyTour();
   }
 
   function clearAnatomyLine() {
     if (!anatomyLines) return;
-    while (anatomyLines.firstChild) anatomyLines.removeChild(anatomyLines.firstChild);
+    anatomyLines.classList.remove('is-visible', 'is-drawing', 'is-static');
   }
 
-  function positionAnatomyLine() {
-    if (!anatomyLines) return;
-    if (!showcaseStage || !activeAnatomyPoint || !anatomyCallout || !anatomyPanel || anatomyPanel.hidden) {
+  function positionAnatomyLine(animate) {
+    if (!anatomyLines || !anatomyLine || !anatomyLineUnder) return;
+    if (!showcaseStage || !anatomyPanel || anatomyPanel.hidden || anatomyIndex < 0 || !anatomyCallout) {
       clearAnatomyLine();
       return;
     }
-    var hotspot = anatomyHotspotByPoint[activeAnatomyPoint.id];
-    if (!hotspot) return;
+    var point = ANATOMY_POINTS[anatomyIndex];
+    var hotspot = anatomyHotspotByPoint[point.id];
+    if (!hotspot) {
+      clearAnatomyLine();
+      return;
+    }
     var stageRect = showcaseStage.getBoundingClientRect();
     var hotspotRect = hotspot.getBoundingClientRect();
     var calloutRect = anatomyCallout.getBoundingClientRect();
-    if (!stageRect.width || !stageRect.height) return;
+    if (!stageRect.width || !stageRect.height) {
+      clearAnatomyLine();
+      return;
+    }
     var x1 = hotspotRect.left + hotspotRect.width / 2 - stageRect.left;
     var y1 = hotspotRect.top + hotspotRect.height / 2 - stageRect.top;
     var boxLeft = calloutRect.left - stageRect.left;
     var boxRight = calloutRect.right - stageRect.left;
     var x2 = Math.min(Math.max(x1, boxLeft + 22), boxRight - 22);
     var y2 = calloutRect.top - stageRect.top - 2;
+    var path = 'M ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' L ' + x2.toFixed(1) + ' ' + y2.toFixed(1);
     anatomyLines.setAttribute('width', stageRect.width);
     anatomyLines.setAttribute('height', stageRect.height);
     anatomyLines.setAttribute('viewBox', '0 0 ' + stageRect.width + ' ' + stageRect.height);
-    clearAnatomyLine();
-    var ns = 'http://www.w3.org/2000/svg';
-    var line = document.createElementNS(ns, 'line');
-    line.setAttribute('x1', x1.toFixed(1));
-    line.setAttribute('y1', y1.toFixed(1));
-    line.setAttribute('x2', x2.toFixed(1));
-    line.setAttribute('y2', y2.toFixed(1));
-    line.setAttribute('class', 'anatomy-line');
-    anatomyLines.appendChild(line);
-    var ring = document.createElementNS(ns, 'circle');
-    ring.setAttribute('cx', x2.toFixed(1));
-    ring.setAttribute('cy', y2.toFixed(1));
-    ring.setAttribute('r', '7');
-    ring.setAttribute('class', 'anatomy-line-ring');
-    anatomyLines.appendChild(ring);
-    var dot = document.createElementNS(ns, 'circle');
-    dot.setAttribute('cx', x2.toFixed(1));
-    dot.setAttribute('cy', y2.toFixed(1));
-    dot.setAttribute('r', '4');
-    dot.setAttribute('class', 'anatomy-line-dot');
-    anatomyLines.appendChild(dot);
+    anatomyLineUnder.setAttribute('d', path);
+    anatomyLine.setAttribute('d', path);
+    if (anatomyLineDot) {
+      anatomyLineDot.setAttribute('cx', x2.toFixed(1));
+      anatomyLineDot.setAttribute('cy', y2.toFixed(1));
+    }
+    if (anatomyLineRing) {
+      anatomyLineRing.setAttribute('cx', x2.toFixed(1));
+      anatomyLineRing.setAttribute('cy', y2.toFixed(1));
+    }
+    anatomyLines.classList.add('is-visible');
+    if (animate === false) {
+      if (!anatomyLines.classList.contains('is-drawing')) anatomyLines.classList.add('is-static');
+      return;
+    }
+    anatomyLines.classList.remove('is-drawing', 'is-static');
+    // Restart the draw animation on the persistent paths.
+    void anatomyLines.getBoundingClientRect();
+    anatomyLines.classList.add('is-drawing');
+  }
+
+  function buildAnatomyControls() {
+    if (!anatomyStepsEl || anatomyStepsEl.childNodes.length) return;
+    ANATOMY_POINTS.forEach(function (point, index) {
+      var step = document.createElement('button');
+      step.type = 'button';
+      step.className = 'anatomy-step';
+      step.dataset.step = String(index);
+      step.setAttribute('aria-label', 'Step ' + (index + 1) + ': ' + point.stepLabel);
+      var num = document.createElement('span');
+      num.className = 'anatomy-step-num';
+      num.setAttribute('aria-hidden', 'true');
+      num.textContent = point.indexLabel;
+      var label = document.createElement('span');
+      label.className = 'anatomy-step-label';
+      label.textContent = point.stepLabel;
+      step.appendChild(num);
+      step.appendChild(label);
+      step.addEventListener('click', function () {
+        pauseAnatomyTour();
+        selectAnatomyStep(index, { animate: true });
+      });
+      anatomyStepsEl.appendChild(step);
+      anatomyStepByIndex[index] = step;
+    });
+  }
+
+  function syncAnatomyHotspotInteractivity() {
+    var compact = isCompactAnatomy();
+    Object.keys(anatomyHotspotByPoint).forEach(function (id) {
+      var marker = anatomyHotspotByPoint[id];
+      marker.disabled = compact;
+      marker.tabIndex = compact ? -1 : 0;
+      if (compact) marker.setAttribute('aria-hidden', 'true');
+      else marker.removeAttribute('aria-hidden');
+    });
   }
 
   function buildAnatomyHotspots() {
     if (!anatomyHotspots || anatomyHotspots.childNodes.length) return;
-    ANATOMY_POINTS.forEach(function (point) {
-      var button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'anatomy-hotspot';
-      button.style.left = point.x + '%';
-      button.style.top = point.y + '%';
-      button.dataset.anatomy = point.id;
-      button.setAttribute('aria-label', point.badge + ': ' + point.title + '. ' + point.body);
-      button.addEventListener('mouseenter', function () {
-        if (!pinnedAnatomyPoint) activateAnatomyPoint(point, button);
-      });
-      button.addEventListener('mouseleave', function () {
-        if (!pinnedAnatomyPoint) deactivateAnatomyPoint();
-      });
-      button.addEventListener('focus', function () {
-        if (!pinnedAnatomyPoint) activateAnatomyPoint(point, button);
-      });
-      button.addEventListener('blur', function () {
-        if (!pinnedAnatomyPoint) deactivateAnatomyPoint();
-      });
-      button.addEventListener('click', function (event) {
+    ANATOMY_POINTS.forEach(function (point, index) {
+      var marker = document.createElement('button');
+      marker.type = 'button';
+      marker.className = 'anatomy-hotspot';
+      marker.style.left = point.x + '%';
+      marker.style.top = point.y + '%';
+      marker.dataset.anatomy = point.id;
+      marker.setAttribute('aria-label', point.indexLabel + ' — ' + point.stepLabel + ': ' + point.title);
+      marker.setAttribute('aria-controls', 'anatomy-callout');
+      var pin = document.createElement('span');
+      pin.className = 'anatomy-pin';
+      pin.setAttribute('aria-hidden', 'true');
+      pin.textContent = point.indexLabel;
+      marker.appendChild(pin);
+      marker.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
-        if (pinnedAnatomyPoint === point.id) {
-          pinnedAnatomyPoint = null;
-          deactivateAnatomyPoint();
-        } else {
-          pinnedAnatomyPoint = point.id;
-          activateAnatomyPoint(point, button);
-        }
+        pauseAnatomyTour();
+        selectAnatomyStep(index, { animate: true });
       });
-      anatomyHotspots.appendChild(button);
-      anatomyHotspotByPoint[point.id] = button;
+      anatomyHotspots.appendChild(marker);
+      anatomyHotspotByPoint[point.id] = marker;
     });
+    syncAnatomyHotspotInteractivity();
   }
 
-  function activateAnatomyPoint(point, hotspot) {
-    if (!anatomyCallout || !anatomyPanel || anatomyPanel.hidden) return;
-    activeAnatomyPoint = point;
-    Array.prototype.forEach.call(anatomyHotspots.querySelectorAll('.anatomy-hotspot'), function (el) {
-      el.classList.toggle('is-active', el === hotspot);
+  function selectAnatomyStep(index, options) {
+    if (!anatomyPanel || anatomyPanel.hidden || !ANATOMY_POINTS.length) return;
+    options = options || {};
+    var count = ANATOMY_POINTS.length;
+    var nextIndex = ((index % count) + count) % count;
+    var point = ANATOMY_POINTS[nextIndex];
+    anatomyIndex = nextIndex;
+    Object.keys(anatomyHotspotByPoint).forEach(function (id) {
+      var marker = anatomyHotspotByPoint[id];
+      var active = id === point.id;
+      marker.classList.toggle('is-active', active);
+      if (active) marker.setAttribute('aria-current', 'step');
+      else marker.removeAttribute('aria-current');
     });
-    while (anatomyCallout.firstChild) anatomyCallout.removeChild(anatomyCallout.firstChild);
-    anatomyCallout.classList.add('is-active');
-    var head = document.createElement('div');
-    head.className = 'anatomy-callout-head';
-    var badge = document.createElement('span');
-    badge.className = 'anatomy-callout-badge';
-    badge.textContent = point.badge;
-    head.appendChild(badge);
-    var title = document.createElement('span');
-    title.className = 'anatomy-callout-title';
-    title.textContent = point.title;
-    head.appendChild(title);
-    anatomyCallout.appendChild(head);
-    var body = document.createElement('p');
-    body.className = 'anatomy-callout-body';
-    body.textContent = point.body;
-    anatomyCallout.appendChild(body);
-    positionAnatomyLine();
-    window.requestAnimationFrame(positionAnatomyLine);
-  }
-
-  function deactivateAnatomyPoint() {
-    activeAnatomyPoint = null;
-    if (anatomyHotspots) {
-      Array.prototype.forEach.call(anatomyHotspots.querySelectorAll('.anatomy-hotspot'), function (el) {
-        el.classList.remove('is-active');
-      });
+    ANATOMY_POINTS.forEach(function (item, itemIndex) {
+      var step = anatomyStepByIndex[itemIndex];
+      if (!step) return;
+      if (itemIndex === nextIndex) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
+    });
+    if (anatomyCounter) anatomyCounter.textContent = (nextIndex + 1) + ' / ' + count;
+    if (anatomyProgressBar) anatomyProgressBar.style.width = (((nextIndex + 1) / count) * 100) + '%';
+    if (anatomyBadge) anatomyBadge.textContent = point.badge;
+    if (anatomyMeta) anatomyMeta.textContent = point.meta;
+    if (anatomyTitle) anatomyTitle.textContent = point.title;
+    if (anatomyBody) anatomyBody.textContent = point.body;
+    if (anatomyCallout) {
+      anatomyCallout.classList.remove('is-empty');
+      anatomyCallout.classList.add('is-active');
+      anatomyCallout.classList.remove('is-entering');
+      if (options.animate === false) {
+        anatomyCallout.classList.add('is-entering');
+      } else {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            if (anatomyCallout && anatomyIndex === nextIndex) anatomyCallout.classList.add('is-entering');
+          });
+        });
+      }
     }
+    if (showcaseStage) {
+      showcaseStage.classList.add('has-active');
+      showcaseStage.style.setProperty('--focus-x', point.x + '%');
+      showcaseStage.style.setProperty('--focus-y', point.y + '%');
+    }
+    positionAnatomyLine(options.animate !== false);
+  }
+
+  function deselectAnatomyStep() {
+    anatomyIndex = -1;
+    Object.keys(anatomyHotspotByPoint).forEach(function (id) {
+      var marker = anatomyHotspotByPoint[id];
+      marker.classList.remove('is-active');
+      marker.removeAttribute('aria-current');
+    });
+    Object.keys(anatomyStepByIndex).forEach(function (index) {
+      anatomyStepByIndex[index].removeAttribute('aria-current');
+    });
+    if (anatomyCounter) anatomyCounter.textContent = '— / ' + ANATOMY_POINTS.length;
+    if (anatomyProgressBar) anatomyProgressBar.style.width = '0%';
+    if (showcaseStage) showcaseStage.classList.remove('has-active');
     clearAnatomyLine();
     if (anatomyCallout) {
-      anatomyCallout.classList.remove('is-active');
-      showAnatomyHint();
+      anatomyCallout.classList.remove('is-active', 'is-entering');
+      anatomyCallout.classList.add('is-empty');
+    }
+  }
+
+  function stepAnatomy(delta) {
+    var count = ANATOMY_POINTS.length;
+    var next = anatomyIndex < 0
+      ? (delta >= 0 ? 0 : count - 1)
+      : (anatomyIndex + delta + count) % count;
+    selectAnatomyStep(next, { animate: true });
+  }
+
+  function focusAnatomyControlForStep() {
+    var active = document.activeElement;
+    if (anatomyIndex < 0 || !active || !active.classList) return;
+    if (active.classList.contains('anatomy-hotspot')) {
+      var point = ANATOMY_POINTS[anatomyIndex];
+      var marker = point && anatomyHotspotByPoint[point.id];
+      if (marker) {
+        try { marker.focus({ preventScroll: true }); } catch (err) { marker.focus(); }
+      }
+    } else if (active.classList.contains('anatomy-step')) {
+      var step = anatomyStepByIndex[anatomyIndex];
+      if (step) step.focus();
+    }
+  }
+
+  function handleAnatomyKeydown(event) {
+    if (!anatomyPanel || anatomyPanel.hidden || event.altKey || event.metaKey || event.ctrlKey) return;
+    var key = event.key;
+    if (key === 'ArrowRight' || key === 'ArrowDown') {
+      event.preventDefault();
+      pauseAnatomyTour();
+      stepAnatomy(1);
+      focusAnatomyControlForStep();
+    } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
+      event.preventDefault();
+      pauseAnatomyTour();
+      stepAnatomy(-1);
+      focusAnatomyControlForStep();
+    } else if (key === 'Home') {
+      event.preventDefault();
+      pauseAnatomyTour();
+      selectAnatomyStep(0, { animate: true });
+      focusAnatomyControlForStep();
+    } else if (key === 'End') {
+      event.preventDefault();
+      pauseAnatomyTour();
+      selectAnatomyStep(ANATOMY_POINTS.length - 1, { animate: true });
+      focusAnatomyControlForStep();
+    } else if (key === 'Escape' && anatomyIndex >= 0) {
+      event.preventDefault();
+      pauseAnatomyTour();
+      deselectAnatomyStep();
     }
   }
 
@@ -356,14 +560,115 @@
     anatomyPanel.hidden = !enabled;
     anatomyHotspots.hidden = !enabled;
     if (!enabled) {
-      pinnedAnatomyPoint = null;
-      deactivateAnatomyPoint();
+      pauseAnatomyTour();
+      anatomyTourHeld = false;
+      deselectAnatomyStep();
       return;
     }
+    buildAnatomyControls();
     buildAnatomyHotspots();
-    pinnedAnatomyPoint = null;
-    deactivateAnatomyPoint();
+    syncAnatomyHotspotInteractivity();
+    anatomyIndex = -1;
+    anatomyTourWanted = !prefersReducedMotion();
+    anatomyTourHeld = false;
+    setAnatomyTourUi();
     syncShowcaseStage();
+    selectAnatomyStep(0, { animate: true });
+    scheduleAnatomyTour();
+  }
+
+  if (anatomyPrev) {
+    anatomyPrev.addEventListener('click', function () {
+      pauseAnatomyTour();
+      stepAnatomy(-1);
+    });
+  }
+  if (anatomyNext) {
+    anatomyNext.addEventListener('click', function () {
+      pauseAnatomyTour();
+      stepAnatomy(1);
+    });
+  }
+  if (anatomyPlay) {
+    anatomyPlay.addEventListener('click', function () {
+      if (anatomyTourWanted) pauseAnatomyTour();
+      else startAnatomyTour();
+    });
+  }
+  if (anatomyClose) {
+    anatomyClose.addEventListener('click', function () {
+      pauseAnatomyTour();
+      deselectAnatomyStep();
+    });
+  }
+  if (showcaseStage) {
+    showcaseStage.addEventListener('mouseenter', function () {
+      anatomyTourHeld = true;
+      clearAnatomyTimer();
+    });
+    showcaseStage.addEventListener('mouseleave', function () {
+      anatomyTourHeld = false;
+      scheduleAnatomyTour();
+    });
+    showcaseStage.addEventListener('focusin', function () {
+      anatomyTourHeld = true;
+      clearAnatomyTimer();
+    });
+    showcaseStage.addEventListener('focusout', function (event) {
+      if (!anatomyContains(event.relatedTarget)) {
+        anatomyTourHeld = false;
+        scheduleAnatomyTour();
+      }
+    });
+    showcaseStage.addEventListener('keydown', handleAnatomyKeydown);
+  }
+  if (anatomyPanel) {
+    anatomyPanel.addEventListener('mouseenter', function () {
+      anatomyTourHeld = true;
+      clearAnatomyTimer();
+    });
+    anatomyPanel.addEventListener('mouseleave', function () {
+      anatomyTourHeld = false;
+      scheduleAnatomyTour();
+    });
+    anatomyPanel.addEventListener('focusin', function () {
+      anatomyTourHeld = true;
+      clearAnatomyTimer();
+    });
+    anatomyPanel.addEventListener('focusout', function (event) {
+      if (!anatomyContains(event.relatedTarget)) {
+        anatomyTourHeld = false;
+        scheduleAnatomyTour();
+      }
+    });
+    anatomyPanel.addEventListener('keydown', handleAnatomyKeydown);
+  }
+  if (anatomyCompactQuery) {
+    if (anatomyCompactQuery.addEventListener) anatomyCompactQuery.addEventListener('change', syncAnatomyHotspotInteractivity);
+    else if (anatomyCompactQuery.addListener) anatomyCompactQuery.addListener(syncAnatomyHotspotInteractivity);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) clearAnatomyTimer();
+    else scheduleAnatomyTour();
+  });
+  if ('ResizeObserver' in window) {
+    var anatomyResizeObserver = new ResizeObserver(function () {
+      positionAnatomyLine(false);
+    });
+    if (showcaseStage) anatomyResizeObserver.observe(showcaseStage);
+    if (anatomyPanel) anatomyResizeObserver.observe(anatomyPanel);
+  }
+  window.addEventListener('resize', function () {
+    positionAnatomyLine(false);
+  });
+  var showcaseEl = document.querySelector('.showcase');
+  if (showcaseEl && 'IntersectionObserver' in window) {
+    var anatomyViewObserver = new IntersectionObserver(function (entries) {
+      anatomyInView = entries[0].isIntersecting;
+      if (anatomyInView) scheduleAnatomyTour();
+      else clearAnatomyTimer();
+    }, { threshold: 0.25 });
+    anatomyViewObserver.observe(showcaseEl);
   }
 
   function applyThemeImages() {
@@ -463,7 +768,6 @@
     showcaseImg.addEventListener('load', syncShowcaseStage);
     if (showcaseImg.complete) syncShowcaseStage();
   }
-  window.addEventListener('resize', positionAnatomyLine);
   setShowcaseAnatomy(!!(showcaseActiveTab && showcaseActiveTab.hasAttribute('data-anatomy')));
 
   // Lightbox for screenshots.
