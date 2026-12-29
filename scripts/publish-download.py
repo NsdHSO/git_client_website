@@ -15,17 +15,89 @@ import datetime
 import hashlib
 import json
 import os
-import shutil
+import plistlib
+import re
 import sys
+import tempfile
+import zipfile
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 DOWNLOADS = ROOT / "downloads"
 DEFAULT_BASE_URL = "https://nsdhso.github.io/git_client_website"
+MAX_ARCHIVE_UNCOMPRESSED_BYTES = 512 * 1024 * 1024
+MAX_ARCHIVE_ENTRIES = 4096
 ASSET_BY_CHANNEL = {
     "production": "GitClient-production-macos-aarch64.zip",
     "preview": "GitClient-preview-macos-aarch64.zip",
 }
+
+
+def validate_archive(
+    zip_path: Path,
+    channel: str,
+    version: str,
+    commit: str,
+) -> None:
+    with zipfile.ZipFile(zip_path) as archive:
+        infos = archive.infolist()
+        if len(infos) > MAX_ARCHIVE_ENTRIES:
+            raise ValueError(f"archive has too many entries ({len(infos)})")
+        total = 0
+        plist_entry = None
+        for info in infos:
+            name = info.filename
+            normalized = name[:-1] if name.endswith("/") else name
+            if (
+                not normalized
+                or name.startswith("/")
+                or "\\" in name
+                or any(part in ("", ".", "..") for part in normalized.split("/"))
+            ):
+                raise ValueError(f"unsafe archive entry path: {name!r}")
+            mode = (info.external_attr >> 16) & 0o170000
+            if mode == 0o120000:
+                raise ValueError(f"archive contains a symlink: {name!r}")
+            total += info.file_size
+            if total > MAX_ARCHIVE_UNCOMPRESSED_BYTES:
+                raise ValueError("archive expands beyond the allowed size limit")
+            if name.endswith(".app/Contents/Info.plist"):
+                if plist_entry is not None:
+                    raise ValueError("archive contains multiple app bundles")
+                plist_entry = name
+        if plist_entry is None:
+            raise ValueError("archive does not contain an app bundle Info.plist")
+        with archive.open(plist_entry) as handle:
+            plist = plistlib.load(handle)
+    if plist.get("CFBundleIdentifier") != "com.gitclient.app":
+        raise ValueError("unexpected CFBundleIdentifier in app bundle")
+    if plist.get("GitClientChannel") != channel:
+        raise ValueError("app bundle channel does not match requested channel")
+    if plist.get("GitClientVersion") != version:
+        raise ValueError("app bundle version does not match --version")
+    bundle_commit = str(plist.get("GitClientCommit", "")).strip().lower()
+    requested_commit = commit.strip().lower()
+    if bundle_commit and not (
+        bundle_commit == requested_commit
+        or bundle_commit.startswith(requested_commit)
+        or requested_commit.startswith(bundle_commit)
+    ):
+        raise ValueError("app bundle commit does not match --commit")
+
+
+def atomic_write_text(path: Path, text: str) -> None:
+    fd, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    temp_path = Path(temp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_path, path)
+    finally:
+        if temp_path.exists():
+            temp_path.unlink()
 
 
 def main() -> int:
@@ -44,14 +116,54 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if not args.zip.is_file():
-        print(f"error: zip not found: {args.zip}", file=sys.stderr)
+    if not args.zip.is_file() or args.zip.is_symlink():
+        print(f"error: zip not found or is a symlink: {args.zip}", file=sys.stderr)
+        return 1
+    for name, value, pattern in (
+        ("version", args.version, r"[A-Za-z0-9._-]{1,80}"),
+        ("tag", args.tag, r"[A-Za-z0-9._-]{1,80}"),
+        ("build", str(args.build), r"[0-9]{1,12}"),
+        ("commit", args.commit, r"[0-9a-fA-F]{7,64}"),
+    ):
+        if not re.fullmatch(pattern, value):
+            print(f"error: invalid --{name}: {value!r}", file=sys.stderr)
+            return 1
+    base_url = args.base_url.rstrip("/")
+    parsed_base = urlparse(base_url)
+    if (
+        parsed_base.scheme != "https"
+        or not parsed_base.netloc
+        or parsed_base.username
+        or parsed_base.password
+        or parsed_base.query
+        or parsed_base.fragment
+    ):
+        print(f"error: --base-url must be a clean https URL: {base_url!r}", file=sys.stderr)
+        return 1
+    try:
+        validate_archive(args.zip, args.channel, args.version, args.commit)
+    except (ValueError, zipfile.BadZipFile, plistlib.InvalidFileException) as err:
+        print(f"error: invalid release archive: {err}", file=sys.stderr)
+        return 1
+
+    if DOWNLOADS.is_symlink():
+        print(f"error: refusing symlinked downloads directory: {DOWNLOADS}", file=sys.stderr)
         return 1
     DOWNLOADS.mkdir(parents=True, exist_ok=True)
     asset = ASSET_BY_CHANNEL[args.channel]
     target = DOWNLOADS / asset
-    if args.zip.resolve() != target.resolve():
-        shutil.copyfile(args.zip, target)
+    source_bytes = args.zip.read_bytes()
+    fd, temp_name = tempfile.mkstemp(prefix=f".{target.name}.", dir=DOWNLOADS)
+    temp_path = Path(temp_name)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(source_bytes)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_path, target)
+    finally:
+        if temp_path.exists():
+            temp_path.unlink()
 
     data = target.read_bytes()
     entry = {
@@ -82,8 +194,7 @@ def main() -> int:
         "%Y-%m-%dT%H:%M:%SZ"
     )
     manifest[args.channel] = entry
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
-    base_url = args.base_url.rstrip("/")
+    atomic_write_text(manifest_path, json.dumps(manifest, indent=2) + "\n")
     for channel in ASSET_BY_CHANNEL:
         channel_entry = manifest.get(channel)
         if not isinstance(channel_entry, dict):
@@ -107,8 +218,9 @@ def main() -> int:
                 }
             },
         }
-        (DOWNLOADS / f"{channel}-manifest.json").write_text(
-            json.dumps(app_manifest, indent=2) + "\n"
+        atomic_write_text(
+            DOWNLOADS / f"{channel}-manifest.json",
+            json.dumps(app_manifest, indent=2) + "\n",
         )
     print(f"published {args.channel} {args.version} -> {target} ({len(data)} bytes)")
     print(f"sha256: {entry['sha256']}")

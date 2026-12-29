@@ -812,7 +812,7 @@ running 612 tests
             <img src="assets/logo.png" alt="" width="72" height="72" class="download-logo">
             <h2>Try Coco on your Mac.</h2>
             <p>Built for macOS 13+ on Apple Silicon. Unzip, drag to <code>~/Applications</code>, and let the built-in updater keep it current.</p>
-            <p class="gk-note">First launch blocked by macOS? Builds are ad-hoc signed — clear quarantine once: <code>xattr -dr com.apple.quarantine ~/Applications/GitClient.app</code>, or use System Settings → Privacy &amp; Security → Open Anyway. In-app updates don’t need it.</p>
+            <p class="gk-note">First launch blocked by macOS? Verify the download against the published manifest, then allow the app in System Settings → Privacy &amp; Security → Open Anyway. Do not disable Gatekeeper or strip quarantine globally.</p>
             <div class="hero-ctas">
               <a class="btn btn-primary" id="download-latest" href="downloads/GitClient-production-macos-aarch64.zip" download="GitClient-production-macos-aarch64.zip" data-channel="latest" data-fallback="downloads/GitClient-production-macos-aarch64.zip" data-asset="GitClient-production-macos-aarch64.zip">
                 <svg class="icon"><use href="#i-download"/></svg> Get the latest release
@@ -842,7 +842,7 @@ running 612 tests
             <a class="btn btn-primary" id="dl-production" href="downloads/GitClient-production-macos-aarch64.zip" download="GitClient-production-macos-aarch64.zip" data-channel="production" data-fallback="downloads/GitClient-production-macos-aarch64.zip" data-asset="GitClient-production-macos-aarch64.zip">
               <svg class="icon"><use href="#i-download"/></svg> Download production
             </a>
-            <span class="dl-meta">macOS 13+ · Apple Silicon · ad-hoc signed</span>
+            <span class="dl-meta">macOS 13+ · Apple Silicon · verify manifest checksum before opening</span>
           </article>
           <article class="dl-card dl-card-preview">
             <div class="dl-head">
@@ -884,7 +884,7 @@ running 612 tests
             </details>
             <details>
               <summary>macOS says “Apple could not verify Coco”. What now?</summary>
-              <p>Builds are ad-hoc signed rather than Developer ID notarized, so a browser-downloaded copy carries the quarantine flag. Move it to <code>~/Applications</code> and run <code>xattr -dr com.apple.quarantine ~/Applications/GitClient.app</code>, or allow it in System Settings → Privacy &amp; Security → Open Anyway. The in-app updater downloads with <code>curl</code>, so updates don’t re-trigger this.</p>
+              <p>Builds are expected to be Developer ID signed and notarized for release. Until notarization is enabled, verify the downloaded archive against the published manifest checksum before opening and allow the app only through System Settings → Privacy &amp; Security → Open Anyway. Never strip quarantine globally or disable Gatekeeper.</p>
             </details>
             <details>
               <summary>Is there a Windows or Linux build?</summary>
