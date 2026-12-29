@@ -34,12 +34,25 @@
     }
 
     applyTheme(currentTheme());
-    toggle.addEventListener('click', function () {
+    function toggleTheme() {
       var next = currentTheme() === 'light' ? 'dark' : 'light';
       try {
         localStorage.setItem('coco-theme', next);
       } catch (err) { /* storage can be disabled */ }
       applyTheme(next);
+    }
+    toggle.addEventListener('click', function () {
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (typeof document.startViewTransition !== 'function' || reduceMotion) {
+        toggleTheme();
+        return;
+      }
+      var rect = toggle.getBoundingClientRect();
+      root.style.setProperty(
+        '--theme-origin',
+        (rect.left + rect.width / 2) + 'px ' + (rect.top + rect.height / 2) + 'px'
+      );
+      document.startViewTransition(toggleTheme);
     });
   })();
 

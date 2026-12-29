@@ -559,3 +559,23 @@ html[data-theme="light"] .lightbox-close:hover { background: #eef2f9; }
   html[data-theme="light"] .site-nav { background: rgba(255, 255, 255, 0.98); box-shadow: 0 24px 50px rgba(15, 23, 42, 0.18); }
   html[data-theme="light"] .site-nav a:hover { background: rgba(15, 23, 42, 0.045); }
 }
+
+/* ==========================================================================
+   Theme switch reveal — circular clip-path wipe from the toggle button
+   (View Transitions API). Falls back to an instant switch when unsupported
+   or when the user prefers reduced motion.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(root) {
+    animation: revealTheme 800ms ease-in-out;
+  }
+}
+@keyframes revealTheme {
+  from { clip-path: circle(0 at var(--theme-origin, 50% 50%)); }
+  to { clip-path: circle(150vmax at var(--theme-origin, 50% 50%)); }
+}
