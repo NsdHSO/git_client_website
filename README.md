@@ -72,7 +72,7 @@ Files:
   live, and how to inspect traces with `scripts/trace-tree.py`; navigation
   links expose the new `CI` and `Trace` sections directly.
 - The showcase adds a new dark/light screenshot pair
-  (`assets/shot-workspace.png`, `assets/shot-workspace-light.png`) of the latest
+  (`assets/shot-latest-ui.png`, `assets/shot-latest-ui-light.png`) of the latest
   UI/UX with history columns, side-by-side diff search and the file tree. Both
   captures use the synthetic `meridian` mock repository (not any real user
   repository); the `Latest UI` tab is active by default.
