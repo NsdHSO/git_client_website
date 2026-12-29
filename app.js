@@ -777,7 +777,7 @@
         addRecord({
           section: workflowMeta.label, sectionOrder: workflowMeta.order, icon: '#i-keyboard',
           context: 'Workflow shortcut', title: description,
-          body: clean((keys ? keys + ' ' : '') + textOf(item)), target: item
+          body: stripTitle(textOf(item), description) || keys, target: item
         });
       });
 
@@ -941,6 +941,16 @@
           section: downloadMeta.label, sectionOrder: downloadMeta.order, icon: '#i-download',
           context: 'Downloads', title: 'Downloads served directly from this site',
           body: textOf(downloadNote), target: downloadNote
+        });
+      }
+      var faq = document.querySelector('#download .faq');
+      if (faq) {
+        addRecord({
+          section: downloadMeta.label, sectionOrder: downloadMeta.order, icon: '#i-shield',
+          context: 'FAQ', title: 'Good to know — FAQ',
+          body: 'Frequently asked questions about updates, settings, macOS permissions and builds.',
+          target: faq.querySelector('.faq-title') || faq, block: 'start',
+          keywords: 'faq frequently asked questions help'
         });
       }
       Array.prototype.forEach.call(document.querySelectorAll('#download details'), function (details) {

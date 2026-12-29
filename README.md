@@ -21,7 +21,7 @@ Files:
 
 - `index.html` — landing page content
 - `styles.css` — dark theme + automatic/system light theme (`prefers-color-scheme`) with header sun/moon toggle saved to `localStorage` (`coco-theme`)
-- `app.js` — tabs, lightbox, copy buttons, public download manifest check, dark/light theme toggle
+- `app.js` — tabs, lightbox, copy buttons, public download manifest check, dark/light theme toggle, and site-wide `Cmd/Ctrl+F` search across every section, shortcut, CLI command, download and FAQ answer
 - `downloads/` — public production/preview zip archives, `manifest.json`, and
   updater manifests (`production-manifest.json`, `preview-manifest.json`)
 - `scripts/publish-download.py` — update a channel archive + manifests from a built zip
