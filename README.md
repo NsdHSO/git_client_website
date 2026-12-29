@@ -44,9 +44,30 @@ Files:
 - Push tag conflicts are confirmed before skipping: when selected tags already
   exist on the remote with different commits, the Push dialog asks before
   leaving those remote tags unchanged and pushing the branch plus new tags.
+- History columns toggle Graph, Message, Author and Date from the keyboard-
+  navigable columns menu and persist as `history-columns` in config. The graph
+  has no fixed lane cap: dense lanes compress their pitch to keep commit text
+  visible, ranged windows seed long-edge up-arrow stubs from commits above the
+  window, and the exact layout backfill is adopted live for deep reveal and
+  search.
+- Commit search uses the persistent search index, waits for its background
+  build instead of falling back to a cold scan, and the background index delay
+  is shortened to 500 ms.
+- GitHub Actions CI shows jobs and expandable steps; the selected step's log
+  renders in the embedded terminal. Active runs stream progressive step logs
+  as GitHub publishes them, completed runs use the final archive, and polling
+  runs every 3s while active and 30s while idle.
+- Diagnostics stay always-on and bounded: daily ECS-style JSON logs plus a
+  128-event in-memory flow-trace ring (160-byte data cap) for input, focus,
+  navigation, selections, dialogs, diff/search, Git commands, async jobs and
+  render/scroll aggregates. Snapshots persist to a fixed 3000-byte crash-safe
+  `gitclient.trace` (two 1500-byte checksummed slots), and
+  `python3 scripts/trace-tree.py` renders the events as a tree.
 - Preview builds publish immutable per-run prereleases (`preview-<run>`) and
   update this site's `downloads/preview-manifest.json`; no rolling Git tag is
   moved.
+- The FAQ documents where daily JSON logs and the fixed-size `gitclient.trace`
+  live, and how to inspect traces with `scripts/trace-tree.py`.
 - The showcase adds a new dark/light screenshot pair
   (`assets/shot-workspace.png`, `assets/shot-workspace-light.png`) of the latest
   UI/UX with history columns, side-by-side diff search and the file tree; the
@@ -61,7 +82,8 @@ Files:
   cards and shared dropdowns. The illustration no longer stays dark-only on the
   light theme.
 - The architecture crate stack reflects the split workspace crates
-  (`diff-component`, `ui-foundation`, `shortcuts`, `config`).
+  (`diff-component`, `ui-foundation`, `shortcuts`, `history`, `config`) and
+  the `gitclient-adapters` trace layer.
 
 ## Deployment
 

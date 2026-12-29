@@ -180,7 +180,7 @@
           <article class="card reveal">
             <div class="card-icon accent-violet"><svg class="icon"><use href="#i-graph"/></svg></div>
             <h3>WebStorm-class commit graph</h3>
-            <p>Colored lanes, octopus merges, lane convergence and long-edge arrow stubs — rendered crisply on a custom canvas. Click an arrow to jump to the far endpoint of a hidden edge; walk child ↔ parent with <kbd>←</kbd> <kbd>→</kbd>.</p>
+            <p>Colored lanes, octopus merges, lane convergence and long-edge arrow stubs — rendered crisply on a custom canvas. No fixed lane cap: dense graphs compress their lane pitch to keep message, author and date visible. Click an arrow to jump to the far endpoint of a hidden edge; walk child ↔ parent with <kbd>←</kbd> <kbd>→</kbd>.</p>
             <a class="text-link" href="#graph">See the graph anatomy <svg class="icon"><use href="#i-arrow"/></svg></a>
           </article>
           <article class="card reveal">
@@ -328,8 +328,9 @@
             <div class="group-head"><span class="group-icon accent-rose"><svg class="icon"><use href="#i-graph"/></svg></span><h3>History &amp; graph</h3></div>
             <ul class="check-list">
               <li><strong>Refs sidebar</strong> — Branches, Remotes, Tags, Agents, Stashes, Submodules; collapsible folders; instant filter.</li>
-              <li><strong>Commit search</strong> — free-text, regex, case sensitivity, branch / user / date range, first-parent, include agent worktrees.</li>
-              <li><strong>History columns</strong> — toggle <code>Graph</code>, <code>Message</code>, <code>Author</code> and <code>Date</code> from the columns dropdown; the choice persists in config and the menu is keyboard-navigable.</li>
+              <li><strong>Commit search</strong> — free-text, regex, case sensitivity, branch / user / date range, first-parent, include agent worktrees; uses the persistent search index and waits for its background build instead of falling back to a cold scan.</li>
+              <li><strong>History columns</strong> — toggle <code>Graph</code>, <code>Message</code>, <code>Author</code> and <code>Date</code> from the columns dropdown; the choice persists in config as <code>history-columns</code> and the menu is keyboard-navigable.</li>
+              <li><strong>Dense graphs &amp; deep ranges</strong> — every loaded lane is drawn with no fixed lane cap; lane pitch compresses smoothly so commit text stays visible. Ranged windows seed long-edge up-arrow stubs from children above the window, and the exact layout backfill is adopted live for deep reveal and search.</li>
               <li><strong>Commit details</strong> — Message, Changes, File Tree, Commit ↔ Local, Head → Commit, Remote → Commit, branch comparisons.</li>
               <li><strong>Diffs</strong> — unified or side-by-side, sticky gutters, custom draggable vertical and horizontal scrollbars, in-diff search, keyboard cursor, per-line stage/unstage/discard, file tree navigation, line numbers and bounded rendering for huge diffs.</li>
               <li><strong>Read-only commit windows</strong> — open any revision beside the log; walk parents, endpoints and changed files.</li>
@@ -356,6 +357,7 @@
               <li><strong>Branch operations</strong> — checkout, new branch, new tag, fast-forward, rebase onto, merge into HEAD, pull merge, push branch, push up to here, delete.</li>
               <li><strong>Conflict resolver</strong> — unmerged file list, per-hunk take ours / theirs, ignore hunk, manual editor, conflict stepping, continue or abort.</li>
               <li><strong>Remotes &amp; links</strong> — Fetch / Pull / Push / Stash toolbar, stash apply / pop / drop, and open commits or files on the remote host in the browser.</li>
+              <li><strong>GitHub Actions CI</strong> — workflow runs, jobs and expandable steps with the selected step's log in an embedded terminal; active runs stream progressive step logs as GitHub publishes them and completed runs use the final archive. Refresh, dispatch, rerun, cancel, and 3s active / 30s idle polling.</li>
             </ul>
           </div>
           <div class="feature-group reveal">
@@ -368,6 +370,7 @@
               <li><strong>Text zoom</strong> — <kbd>Cmd +</kbd>, <kbd>Cmd −</kbd>, <kbd>Cmd 0</kbd> rescale the entire interface.</li>
               <li><strong>Diff scrolling</strong> — custom draggable vertical and horizontal scrollbars, plus <kbd>Shift</kbd> + mouse wheel horizontal scrolling only when content overflows, without changing vertical position.</li>
               <li><strong>View toggle</strong> — <kbd>Cmd L</kbd> flips between All Commits and Local Changes.</li>
+              <li><strong>Diagnostics &amp; flow trace</strong> — ECS-style daily JSON logs plus an always-on, bounded in-memory trace ring (128 events, 160-byte data cap) recording input, focus, navigation, selections, dialogs, diff/search, Git commands, async jobs and render/scroll aggregates. It persists a fixed 3000-byte crash-safe <code>gitclient.trace</code> (two 1500-byte checksummed slots) and prints as a tree with <code>python3 scripts/trace-tree.py</code>.</li>
               <li><strong>Intro splash</strong> — a 2.6s layered cherry-in-space launch animation (SVG rasterized at display scale, with swinging cherry, leaf, branch and orbiting commit nodes) that skips itself with Reduce Motion or the Settings toggle.</li>
             </ul>
           </div>
@@ -466,7 +469,7 @@
               <li><span class="keys"><kbd>Ctrl</kbd> + <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></span><span>Move focus across sidebar, commits, changed files and diff</span></li>
               <li><span class="keys"><kbd>Ctrl</kbd> + <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></span><span>Vim-style spatial pane navigation</span></li>
               <li><span class="keys"><kbd>Cmd Option</kbd> + arrows / <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></span><span>Alternative macOS pane navigation</span></li>
-              <li><span class="keys"><kbd>Cmd Option ←</kbd> / <kbd>→</kbd></span><span>Changes / Local Changes: focus the diff and first changed line; press ← twice within 450 ms to jump to the sidebar. From Commit subject, ← jumps to the first file; from the file list, → focuses Commit subject.</span></li>
+              <li><span class="keys"><kbd>Cmd Option ←</kbd> / <kbd>→</kbd></span><span>Changes / Local Changes: focus the diff and first changed line; press ← twice within 450 ms to jump to the sidebar. From Commit subject, <kbd>Cmd Option ←</kbd> jumps to the first Unstaged row (or first Staged row when Unstaged is empty).</span></li>
               <li><span class="keys"><kbd>Cmd Option ↑</kbd></span><span>From the terminal, jump back to the sidebar's All Commits button</span></li>
               <li><span class="keys"><kbd>←</kbd> from search</span><span>Return focus to the sidebar search input; moving right lands on the first filtered commit</span></li>
               <li><span class="keys"><kbd>Focus ring</kbd></span><span>The active pane is outlined so keyboard focus is always visible</span></li>
@@ -481,6 +484,9 @@
               <li><span class="keys"><kbd>Page Up</kbd> / <kbd>Page Down</kbd></span><span>Move ten rows at a time</span></li>
               <li><span class="keys"><kbd>Shift</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></span><span>Extend the commit selection range</span></li>
               <li><span class="keys"><kbd>Cmd</kbd> / <kbd>Ctrl</kbd> + click</span><span>Toggle individual commits in the multi-selection</span></li>
+              <li><span class="keys"><kbd>↑</kbd> <kbd>↓</kbd> / <kbd>j</kbd> <kbd>k</kbd> / <kbd>Home</kbd> <kbd>End</kbd> / <kbd>g</kbd> <kbd>G</kbd></span><span>Move the highlighted history-columns menu item</span></li>
+              <li><span class="keys"><kbd>Enter</kbd> / <kbd>Space</kbd> / <kbd>l</kbd> / <kbd>→</kbd></span><span>Toggle the highlighted history column</span></li>
+              <li><span class="keys"><kbd>Esc</kbd> / <kbd>q</kbd> / <kbd>h</kbd> / <kbd>←</kbd></span><span>Close the history-columns menu</span></li>
             </ul>
           </article>
 
@@ -645,7 +651,7 @@
         <div class="architecture reveal">
           <div class="arch-copy">
             <h3>One workspace, clean seams</h3>
-            <p>Rust workspace with a pure core and an impure edge, so logic is tested without a window and the UI can stay fast.</p>
+            <p>Rust workspace with a pure core and an impure edge, so logic is tested without a window and the UI can stay fast. Feature crates split history columns, diff rendering, shortcuts, config and UI foundation out of the main app.</p>
             <div class="arch-tags">
               <span class="pill">GPUI native UI</span>
               <span class="pill">gix + git adapters</span>
@@ -659,8 +665,9 @@
             <div class="crate crate-ui"><strong>gitclient-diff-component</strong><span>diff viewport · scrollbars · in-diff search</span></div>
             <div class="crate crate-ui"><strong>gitclient-ui-foundation</strong><span>theme · fonts · typography · input · selectable</span></div>
             <div class="crate crate-core"><strong>gitclient-shortcuts</strong><span>commands · shortcuts · i18n · native menus</span></div>
+            <div class="crate crate-core"><strong>gitclient-history</strong><span>history columns · column menu · keyboard model</span></div>
             <div class="crate crate-core"><strong>gitclient-config</strong><span>config model · migration</span></div>
-            <div class="crate crate-io"><strong>gitclient-adapters</strong><span>gix backend · commands · CI · GitHub Releases</span></div>
+            <div class="crate crate-io"><strong>gitclient-adapters</strong><span>gix backend · commands · CI · GitHub Releases · trace</span></div>
             <div class="crate crate-io"><strong>gitclient-core</strong><span>graph · conflict · rewrite plans · diff model · update selection</span></div>
           </div>
         </div>
@@ -752,6 +759,10 @@
             <details>
               <summary>Is there a Windows or Linux build?</summary>
               <p>The app is packaged for macOS today. The workspace is cross-platform Rust + GPUI, and core logic has no platform dependencies; Linux parity work is tracked in the repository docs.</p>
+            </details>
+            <details>
+              <summary>Where are logs and diagnostics stored?</summary>
+              <p>Every build writes daily ECS-style JSON logs to <code>~/Library/Logs/gitclient/gitclient.log.YYYY-MM-DD</code> and an always-on bounded flow trace to <code>~/Library/Logs/gitclient/gitclient.trace</code>. The trace file is fixed at 3000 bytes (two crash-safe checksummed slots) and records input, focus, navigation, selections, dialogs, diff/search, Git commands, async jobs and render/scroll aggregates. Inspect it as a tree with <code>python3 scripts/trace-tree.py</code>.</p>
             </details>
           </div>
         </div>
