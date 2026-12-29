@@ -78,6 +78,8 @@
           <a href="#features">Features</a>
           <a href="#graph">Graph</a>
           <a href="#workflow">Workflow</a>
+          <a href="#ci">CI</a>
+          <a href="#trace">Trace</a>
           <a href="#keyboard">Keyboard</a>
           <a href="#updates">Updates</a>
           <a href="#cli">CLI</a>
@@ -229,7 +231,7 @@
         <div class="showcase reveal">
           <div class="showcase-tabs" role="tablist" aria-label="Screenshots">
             <span class="tab-indicator" aria-hidden="true"></span>
-            <button class="tab is-active" type="button" role="tab" aria-selected="true" data-shot="assets/shot-workspace.png" data-shot-light="assets/shot-workspace-light.png" data-title="Latest UI — commit history, side-by-side diff and file tree" data-caption="Latest workspace design: history-column chooser, ref and tag badges, expandable diff gaps, in-diff search, per-line staging and the file tree.">
+            <button class="tab is-active" type="button" role="tab" aria-selected="true" data-shot="assets/shot-workspace.png" data-shot-light="assets/shot-workspace-light.png" data-title="Latest UI — commit history, side-by-side diff and file tree" data-caption="Latest workspace design, shown with the synthetic Meridian mock repository: history-column chooser, ref and tag badges, expandable diff gaps, in-diff search, per-line staging and the file tree.">
               Latest UI
             </button>
             <button class="tab" type="button" role="tab" aria-selected="false" data-shot="assets/shot-graph.png" data-shot-light="assets/shot-graph-light.png" data-title="zed (forks) — commit graph, refs sidebar, avatars and diff controls" data-caption="The main workspace: branch tree, graph with colored lanes and badges, author avatars, and detail tabs for Commit, Changes and File Tree.">
@@ -244,11 +246,11 @@
           </div>
           <figure class="showcase-frame">
             <button class="shot-button" type="button" id="showcase-shot" data-lightbox="assets/shot-workspace.png" data-lightbox-light="assets/shot-workspace-light.png" aria-label="Enlarge screenshot">
-              <img id="showcase-img" src="assets/shot-workspace.png" alt="Coco latest workspace UI with commit history, side-by-side diff and file tree" width="1600" height="1001" loading="lazy">
+              <img id="showcase-img" src="assets/shot-workspace.png" alt="Coco latest workspace UI using the synthetic Meridian mock repository, with commit history, side-by-side diff search and file tree" width="1600" height="1001" loading="lazy">
             </button>
             <figcaption>
               <strong id="showcase-title">Latest UI — commit history, side-by-side diff and file tree</strong>
-              <span id="showcase-caption">Latest workspace design: history-column chooser, ref and tag badges, expandable diff gaps, in-diff search, per-line staging and the file tree.</span>
+              <span id="showcase-caption">Latest workspace design, shown with the synthetic Meridian mock repository: history-column chooser, ref and tag badges, expandable diff gaps, in-diff search, per-line staging and the file tree.</span>
             </figcaption>
           </figure>
         </div>
@@ -357,7 +359,7 @@
               <li><strong>Branch operations</strong> — checkout, new branch, new tag, fast-forward, rebase onto, merge into HEAD, pull merge, push branch, push up to here, delete.</li>
               <li><strong>Conflict resolver</strong> — unmerged file list, per-hunk take ours / theirs, ignore hunk, manual editor, conflict stepping, continue or abort.</li>
               <li><strong>Remotes &amp; links</strong> — Fetch / Pull / Push / Stash toolbar, stash apply / pop / drop, and open commits or files on the remote host in the browser.</li>
-              <li><strong>GitHub Actions CI</strong> — workflow runs, jobs and expandable steps with the selected step's log in an embedded terminal; active runs stream progressive step logs as GitHub publishes them and completed runs use the final archive. Refresh, dispatch, rerun, cancel, and 3s active / 30s idle polling.</li>
+              <li><strong>GitHub Actions CI</strong> — workflow runs, jobs and expandable steps with the selected step's log in an embedded terminal; active runs stream progressive step logs as GitHub publishes them and completed runs use the final archive. Refresh, dispatch, rerun, cancel, 3s active / 30s idle polling, and full keyboard navigation in <code>#ci</code>.</li>
             </ul>
           </div>
           <div class="feature-group reveal">
@@ -370,7 +372,7 @@
               <li><strong>Text zoom</strong> — <kbd>Cmd +</kbd>, <kbd>Cmd −</kbd>, <kbd>Cmd 0</kbd> rescale the entire interface.</li>
               <li><strong>Diff scrolling</strong> — custom draggable vertical and horizontal scrollbars, plus <kbd>Shift</kbd> + mouse wheel horizontal scrolling only when content overflows, without changing vertical position.</li>
               <li><strong>View toggle</strong> — <kbd>Cmd L</kbd> flips between All Commits and Local Changes.</li>
-              <li><strong>Diagnostics &amp; flow trace</strong> — ECS-style daily JSON logs plus an always-on, bounded in-memory trace ring (128 events, 160-byte data cap) recording input, focus, navigation, selections, dialogs, diff/search, Git commands, async jobs and render/scroll aggregates. It persists a fixed 3000-byte crash-safe <code>gitclient.trace</code> (two 1500-byte checksummed slots) and prints as a tree with <code>python3 scripts/trace-tree.py</code>.</li>
+              <li><strong>Diagnostics &amp; flow trace</strong> — ECS-style daily JSON logs plus an always-on, bounded in-memory trace ring (128 events, 160-byte data cap, optional <code>GITCLIENT_TRACE_RING</code>) that coalesces repeated render/scroll/navigation points and records input, focus, selections, dialogs, diff/search, Git commands, CI jobs and async work. It persists a fixed 3000-byte crash-safe <code>gitclient.trace</code> (two 1500-byte checksummed slots) and prints as a tree with <code>python3 scripts/trace-tree.py</code> — details in <code>#trace</code>.</li>
               <li><strong>Intro splash</strong> — a 2.6s layered cherry-in-space launch animation (SVG rasterized at display scale, with swinging cherry, leaf, branch and orbiting commit nodes) that skips itself with Reduce Motion or the Settings toggle.</li>
             </ul>
           </div>
@@ -392,6 +394,80 @@
           <div><kbd>st</kbd> <kbd>u</kbd><span>stage / unstage line</span></div>
           <div><kbd>Cmd F</kbd><span>in-diff search</span></div>
           <div><kbd>Shift</kbd> + <kbd>wheel</kbd><span>horizontal diff scroll</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GITHUB ACTIONS CI -->
+    <section id="ci" class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow"><span class="dot"></span> GitHub Actions CI</p>
+          <h2>Pipelines and logs, inside the workspace.</h2>
+          <p class="section-lead">Select a repository with a GitHub origin and open CI / Actions. Workflow runs, jobs and steps live in the same window as your commits, and each step's log renders in an embedded libghostty-vt terminal with ANSI colors, scrollback and copy.</p>
+        </div>
+        <div class="cli-grid">
+          <div class="reveal">
+            <ul class="check-list">
+              <li><strong>Runs → jobs → steps</strong> — pick a run, expand jobs and select any step to render only that step's log; the default selection prefers a failed step, then an active step, then the first non-skipped step.</li>
+              <li><strong>Live progressive logs</strong> — active runs stream completed step logs as GitHub publishes them, appending deltas without resetting a scrolled viewport; completed runs use the final run archive.</li>
+              <li><strong>Clean transcripts</strong> — GitHub timestamps, <code>##[group]</code> markers and banner noise are stripped while preserving ANSI styling from commands; logs are ordered naturally by step number.</li>
+              <li><strong>Actions</strong> — Refresh, Dispatch <code>workflow_dispatch</code> with workflow id/path and ref, Rerun / Rerun failed jobs, Cancel run (with confirmation), and Open on GitHub / Open commit.</li>
+              <li><strong>Polling &amp; auth</strong> — run/job/step status polls every 3s while active and 30s while idle. The token resolves from <code>GITCLIENT_ACTIONS_TOKEN</code>, <code>GH_TOKEN</code>, <code>GITHUB_TOKEN</code>, then <code>gh auth token</code>, and is passed to curl on stdin, never argv.</li>
+              <li><strong>Keyboard navigation</strong> — <kbd>↑</kbd> <kbd>↓</kbd> / <kbd>j</kbd> <kbd>k</kbd>, <kbd>Home</kbd> <kbd>End</kbd> and <kbd>Page Up</kbd> <kbd>Page Down</kbd> walk runs or flattened steps; <kbd>Cmd Option →</kbd> jumps from runs to checks, and <kbd>Cmd Option ←</kbd> steps back to runs then returns to the view you came from.</li>
+            </ul>
+          </div>
+          <div class="terminal reveal" aria-label="Example CI workflow log">
+            <div class="terminal-head"><span class="lights"><i></i><i></i><i></i></span><span>Actions — ci.yml / push #483</span><button class="copy-btn" type="button" data-copy="cargo test --workspace" aria-label="Copy command">Copy</button></div>
+            <pre><code><span class="c-dim">Workflow runs</span>
+<span class="c-prompt">✓</span> ci.yml                  <span class="c-dim">master · 2m 14s</span>
+<span class="c-prompt">●</span> preview.yml             <span class="c-dim">master · running</span>
+
+<span class="c-dim">Jobs / steps</span>
+<span class="c-prompt">✓</span> Build macOS             <span class="c-dim">success</span>
+<span class="c-prompt">✓</span> Test workspace          <span class="c-dim">success</span>
+<span class="c-prompt">●</span> Package app             <span class="c-dim">in progress</span>
+
+<span class="c-dim">Step log — Test workspace</span>
+<span class="c-prompt">$</span> cargo test --workspace
+running 612 tests
+<span class="c-prompt">test result: ok.</span> 612 passed; 0 failed</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOUNDED FLOW TRACE -->
+    <section id="trace" class="section section-alt">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow"><span class="dot"></span> Always-on diagnostics</p>
+          <h2>Trace the flow. Pay nothing on disk.</h2>
+          <p class="section-lead">Every Preview and Production build records a small in-memory flow trace with no hot-path heap allocation, coalesces repeated render/scroll/navigation points, and persists one fixed-size snapshot of the latest activity.</p>
+        </div>
+        <div class="cli-grid">
+          <div class="reveal">
+            <ul class="check-list">
+              <li><strong>Bounded in-memory ring</strong> — 128 events by default, fixed 160-byte data cap, repeated high-frequency points collapsed into one entry with a <code>count</code>. Override capacity with <code>GITCLIENT_TRACE_RING</code> (up to 4096).</li>
+              <li><strong>Fixed 3000-byte artifact</strong> — <code>gitclient.trace</code> holds two 1500-byte crash-safe slots with SHA-256 headers; writers alternate slots so a crash leaves the previous valid snapshot. It never grows or rotates.</li>
+              <li><strong>What is captured</strong> — keys and modifiers, focus transitions, pane/sidebar navigation, commit and step selection, dialogs, diff/search actions, Git command jobs, CI controller work, and render/scroll aggregates.</li>
+              <li><strong>When it persists</strong> — startup, errors/conflicts/manual dump, a 5-second throttled background cadence while dirty, and shutdown. Normal input/render paths never touch disk.</li>
+              <li><strong>Where it lives</strong> — macOS <code>~/Library/Logs/gitclient/gitclient.trace</code>; Linux <code>${XDG_STATE_HOME:-~/.local/state}/gitclient/logs/gitclient.trace</code>; Windows <code>%LOCALAPPDATA%\gitclient\logs\gitclient.trace</code>.</li>
+              <li><strong>Read it as a tree</strong> — <code>python3 scripts/trace-tree.py</code> reconstructs parent/child spans from the artifact; legacy daily JSONL logs work too. Daily ECS-style JSON logs remain alongside it.</li>
+            </ul>
+          </div>
+          <div class="terminal reveal" aria-label="Example trace-tree output">
+            <div class="terminal-head"><span class="lights"><i></i><i></i><i></i></span><span>coco — gitclient.trace</span><button class="copy-btn" type="button" data-copy="python3 scripts/trace-tree.py" aria-label="Copy command">Copy</button></div>
+            <pre><code><span class="c-prompt">$</span> python3 scripts/trace-tree.py
+<span class="c-dim"># trace reason=periodic truncated=false</span>
+#12 input:key [handled] {"key":"k","modifiers":"PLATFORM"}
+  #13 navigation:local_changes [handled]
+    #14 selection:commit [selected] {"index":12}
+    #15 focus:pane [handled] {"pane":"Files"}
+#16 render:frame [drawn x48]
+#17 navigation:ci.runs [handled]
+  #18 ci_run:select [handled] {"run_id":483}</code></pre>
+          </div>
         </div>
       </div>
     </section>
@@ -513,6 +589,17 @@
               <li><span class="keys"><kbd>Cmd Enter</kbd></span><span>Accept squash, edit-message and rebase reword editors</span></li>
               <li><span class="keys"><kbd>Esc</kbd></span><span>Cancel the open prompt, dialog or editor</span></li>
               <li><span class="keys"><kbd>Cmd S</kbd></span><span>Apply the manual merge result in the conflict editor</span></li>
+            </ul>
+          </article>
+
+          <article class="keymap-card reveal">
+            <h3>CI / Actions</h3>
+            <ul>
+              <li><span class="keys"><kbd>↑</kbd> <kbd>↓</kbd> / <kbd>j</kbd> <kbd>k</kbd></span><span>Move through workflow runs, or flattened job steps in the checks pane</span></li>
+              <li><span class="keys"><kbd>Home</kbd> / <kbd>End</kbd> / <kbd>Page Up</kbd> / <kbd>Page Down</kbd></span><span>Jump to first/last item or move ten steps in the CI lists</span></li>
+              <li><span class="keys"><kbd>Cmd Option →</kbd></span><span>From workflow runs: focus Checks and select the first step (or first job)</span></li>
+              <li><span class="keys"><kbd>Cmd Option ←</kbd></span><span>From checks: back to workflow runs; from runs: return to the view active before CI</span></li>
+              <li><span class="keys"><kbd>Cmd Option ↑</kbd></span><span>From the CI log terminal: jump back to the sidebar's All Commits button</span></li>
             </ul>
           </article>
 
@@ -666,8 +753,10 @@
             <div class="crate crate-ui"><strong>gitclient-ui-foundation</strong><span>theme · fonts · typography · input · selectable</span></div>
             <div class="crate crate-core"><strong>gitclient-shortcuts</strong><span>commands · shortcuts · i18n · native menus</span></div>
             <div class="crate crate-core"><strong>gitclient-history</strong><span>history columns · column menu · keyboard model</span></div>
+            <div class="crate crate-core"><strong>gitclient-ci</strong><span>GitHub Actions · reducer · controller · log terminal · keyboard · view</span></div>
+            <div class="crate crate-core"><strong>gitclient-trace</strong><span>flow trace · bounded ring · fixed crash-safe artifact</span></div>
             <div class="crate crate-core"><strong>gitclient-config</strong><span>config model · migration</span></div>
-            <div class="crate crate-io"><strong>gitclient-adapters</strong><span>gix backend · commands · CI · GitHub Releases · trace</span></div>
+            <div class="crate crate-io"><strong>gitclient-adapters</strong><span>gix backend · commands · GitHub Releases updater</span></div>
             <div class="crate crate-io"><strong>gitclient-core</strong><span>graph · conflict · rewrite plans · diff model · update selection</span></div>
           </div>
         </div>

@@ -53,25 +53,29 @@ Files:
 - Commit search uses the persistent search index, waits for its background
   build instead of falling back to a cold scan, and the background index delay
   is shortened to 500 ms.
-- GitHub Actions CI shows jobs and expandable steps; the selected step's log
-  renders in the embedded terminal. Active runs stream progressive step logs
-  as GitHub publishes them, completed runs use the final archive, and polling
-  runs every 3s while active and 30s while idle.
-- Diagnostics stay always-on and bounded: daily ECS-style JSON logs plus a
-  128-event in-memory flow-trace ring (160-byte data cap) for input, focus,
-  navigation, selections, dialogs, diff/search, Git commands, async jobs and
-  render/scroll aggregates. Snapshots persist to a fixed 3000-byte crash-safe
-  `gitclient.trace` (two 1500-byte checksummed slots), and
-  `python3 scripts/trace-tree.py` renders the events as a tree.
+- Dedicated `#ci` section documents GitHub Actions CI: runs → jobs → steps,
+  selected-step log in the embedded libghostty-vt terminal, active-run
+  progressive step logs, final archive fallback, cleaned/ordered GitHub logs,
+  dispatch/rerun/cancel, 3s active / 30s idle polling, token resolution and
+  CI keyboard navigation (arrows/`j`/`k`, Home/End, PgUp/PgDn,
+  `Cmd Option Right`, `Cmd Option Left` back to runs then origin view,
+  `Cmd Option Up` to sidebar).
+- Dedicated `#trace` section documents always-on diagnostics: daily ECS-style
+  JSON logs plus the 128-event in-memory flow-trace ring (160-byte data cap,
+  `GITCLIENT_TRACE_RING` override up to 4096) with coalesced repeated points,
+  fixed 3000-byte crash-safe `gitclient.trace` (two 1500-byte SHA-256 slots),
+  persistence cadence and `python3 scripts/trace-tree.py` tree rendering.
 - Preview builds publish immutable per-run prereleases (`preview-<run>`) and
   update this site's `downloads/preview-manifest.json`; no rolling Git tag is
   moved.
 - The FAQ documents where daily JSON logs and the fixed-size `gitclient.trace`
-  live, and how to inspect traces with `scripts/trace-tree.py`.
+  live, and how to inspect traces with `scripts/trace-tree.py`; navigation
+  links expose the new `CI` and `Trace` sections directly.
 - The showcase adds a new dark/light screenshot pair
   (`assets/shot-workspace.png`, `assets/shot-workspace-light.png`) of the latest
-  UI/UX with history columns, side-by-side diff search and the file tree; the
-  `Latest UI` tab is active by default.
+  UI/UX with history columns, side-by-side diff search and the file tree. Both
+  captures use the synthetic `meridian` mock repository (not any real user
+  repository); the `Latest UI` tab is active by default.
 - Latest feature copy covers the native File menu with persisted Open Recent and
   Create New Local Repository, configurable history columns, per-line staging,
   custom diff scrollbars, the layered cherry-in-space intro splash, and the
@@ -82,8 +86,11 @@ Files:
   cards and shared dropdowns. The illustration no longer stays dark-only on the
   light theme.
 - The architecture crate stack reflects the split workspace crates
-  (`diff-component`, `ui-foundation`, `shortcuts`, `history`, `config`) and
-  the `gitclient-adapters` trace layer.
+  (`diff-component`, `ui-foundation`, `shortcuts`, `history`, `ci`, `trace`,
+  `config`): `gitclient-ci` owns the GitHub Actions domain, reducer, curl
+  adapter, controller, log viewer, keyboard and CI view; `gitclient-trace`
+  owns the bounded ring and crash-safe trace artifact; `gitclient-adapters`
+  keeps the gix backend, commands and GitHub Releases updater.
 
 ## Deployment
 
