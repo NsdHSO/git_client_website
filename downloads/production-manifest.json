@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "channel": "production",
-  "version": "0.2.0",
-  "tag": "v0.2.0",
-  "commit": "83f70cc81b2de6610095832ae21fa87d0daf701d",
-  "build": "3",
-  "published_at": "2026-12-29T16:55:28Z",
+  "version": "0.2.1",
+  "tag": "v0.2.1",
+  "commit": "5476ff91bef55d01c88651b1c33cfd3405193452",
+  "build": "4",
+  "published_at": "2026-12-29T18:04:41Z",
   "assets": {
     "macos-aarch64": {
       "url": "https://nsdhso.github.io/git_client_website/downloads/GitClient-production-macos-aarch64.zip",
-      "sha256": "3b3fdc452620f31b966759c52f616b76dbf8f2aee9406d2675a1c1da26231820",
-      "size": 14314862
+      "sha256": "6751137299e7b1f21e78b873b8f9fcd4964e3e9a1e2bb42f7b74dbd5bd8a3bba",
+      "size": 14341917
     }
   }
 }
