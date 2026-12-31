@@ -41,6 +41,16 @@ Files:
   `stall`, `unst`, `unall`, `Cmd Alt Right` enters diff), in-diff search
   (`Cmd F`, `/`, `?`, `Enter`, `n`, `Shift N`, `Esc`) and `Shift + wheel`
   horizontal diff scrolling.
+- Pointer-click chords `Ctrl+L` / `Ctrl+E` (left) and `Ctrl+R` / `Ctrl+U`
+  (right) act as left/right click on the
+  keyboard-highlighted row/item (not the mouse pointer) for every clickable
+  element (present and future), using GPUI's normal mouse dispatch at the
+  highlighted item's bounds: `Ctrl+L` matches `Enter` on the target and falls
+  back to `Enter` when nothing is highlighted; `Ctrl+R` opens the highlighted
+  item's context menu. Both pass through untouched only while a terminal pane
+  has focus (text inputs never block them). Context menus share one reusable
+  UI menu component and are keyboard-navigable (arrows/`j`/`k`, `Home`/`End`,
+  `Enter`, `Esc`, `→`/`←` for submenus).
 - Push tag conflicts are confirmed before skipping: when selected tags already
   exist on the remote with different commits, the Push dialog asks before
   leaving those remote tags unchanged and pushing the branch plus new tags.

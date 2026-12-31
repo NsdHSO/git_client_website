@@ -7,6 +7,10 @@
     if (!header) return;
     header.classList.toggle('scrolled', window.scrollY > 12);
   };
+
+
+
+
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
@@ -29,7 +33,7 @@
       toggle.setAttribute('title', label);
       toggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f8fc' : '#0b0d14');
+      if (meta) meta.setAttribute('content', theme === 'light' ? '#f7f6f1' : '#000000');
       document.dispatchEvent(new CustomEvent('coco-themechange', { detail: { theme: theme } }));
     }
 

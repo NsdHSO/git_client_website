@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Coco — native Git for macOS, at native speed</title>
   <meta name="description" content="Coco is a fast native macOS Git client built in Rust + GPUI: WebStorm-class commit graph, Fork-style workflow, multi-repo tabs, conflict resolver, coco CLI, and preview/production auto-updates.">
-  <meta name="theme-color" content="#0b0d14">
+
+
+  
+  <meta name="theme-color" content="#f7f6f1">
   <meta property="og:title" content="Coco — native Git for macOS">
   <meta property="og:description" content="1.53M commits. First frame in under half a second. A Rust + GPUI Git client with graph, diffs, rewrites, coco CLI and verified auto-updates.">
   <meta property="og:type" content="website">
@@ -20,11 +23,11 @@
       try {
         var theme = localStorage.getItem('coco-theme');
         if (theme !== 'light' && theme !== 'dark') {
-          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         document.documentElement.dataset.theme = theme;
       } catch (err) {
-        document.documentElement.dataset.theme = 'dark';
+        document.documentElement.dataset.theme = 'light';
       }
     })();
   </script>
@@ -59,7 +62,6 @@
       <a class="brand" href="#top" aria-label="Coco home">
         <img src="assets/logo.png" alt="" width="34" height="34">
         <span class="brand-name">Coco</span>
-        <span class="brand-tag">coco</span>
       </a>
       <div class="header-right">
         <button class="search-trigger" id="search-trigger" type="button" aria-label="Search the site" aria-haspopup="dialog" aria-keyshortcuts="Meta+F Control+F" title="Search the site (⌘F)">
@@ -99,25 +101,25 @@
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow reveal"><span class="dot"></span> Native macOS Git client · Rust + GPUI</p>
-          <h1 class="reveal">Git, at <span class="grad">native speed.</span></h1>
+          <p class="eyebrow reveal">Coco 0.1.0 · Native macOS Git client</p>
+          <h1 class="reveal">Git, at <em>native speed.</em></h1>
           <p class="lead reveal">
-            Coco is a desktop Git client built in Rust with GPUI — a WebStorm-class commit graph,
-            a Fork-style daily workflow, multi-repo tabs that power down in standby, and a built-in
-            <code>coco</code> CLI. Opens a 1.53-million-commit Linux history to its first frame in
+            Coco is a desktop Git client built in Rust with GPUI. A WebStorm-class commit graph,
+            a Fork-style daily flow, multi-repo tabs and a built-in <code>coco</code> CLI.
+            It opens a 1.53-million-commit Linux history to its first frame in
             <strong>under half a second</strong>.
           </p>
           <div class="hero-ctas reveal">
             <a class="btn btn-primary" href="#download">
-              <svg class="icon"><use href="#i-download"/></svg> Download for macOS
+              <svg class="icon"><use href="#i-download"/></svg> Download Coco
             </a>
-            <a class="btn btn-ghost" href="#features">See what makes it different <svg class="icon"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-ghost" href="#features">Explore features <svg class="icon"><use href="#i-arrow"/></svg></a>
           </div>
           <ul class="hero-meta reveal" aria-label="Highlights">
             <li>macOS 13+</li>
             <li>Apple Silicon</li>
-            <li>Native, no Electron</li>
-            <li>Preview + Production updates</li>
+            <li>Rust + GPUI</li>
+            <li>Preview + Production</li>
           </ul>
         </div>
         <div class="hero-visual reveal">
@@ -135,6 +137,10 @@
         </div>
       </div>
       <div class="wrap">
+        <div class="metrics-head reveal">
+          <p class="eyebrow">Performance</p>
+          <h2>Measured, not promised.</h2>
+        </div>
         <dl class="stats reveal">
           <div class="stat">
             <dt>First frame on Linux-scale history</dt>
@@ -427,6 +433,7 @@
           <div><kbd>Cmd ,</kbd><span>settings</span></div>
           <div><kbd>Cmd Q</kbd><span>safe quit check</span></div>
           <div><kbd>Cmd L</kbd><span>All Commits ↔ Local Changes</span></div>
+          <div><kbd>Ctrl L</kbd>/<kbd>E</kbd> <kbd>Ctrl R</kbd>/<kbd>U</kbd><span>left-click / right-click the highlighted row</span></div>
           <div><kbd>Cmd K</kbd><span>focus commit subject</span></div>
           <div><kbd>Cmd Shift K</kbd><span>push dialog</span></div>
           <div><kbd>Cmd Option ←</kbd><span>subject → file list</span></div>
@@ -533,6 +540,8 @@ running 612 tests
               <li><span class="keys"><kbd>Cmd W</kbd></span><span>Close the active tab, or dismiss a toast / the Settings overlay</span></li>
               <li><span class="keys"><kbd>Cmd H</kbd> / <kbd>Cmd Option H</kbd></span><span>Hide Coco / hide other apps</span></li>
               <li><span class="keys"><kbd>Cmd +</kbd> <kbd>Cmd −</kbd> <kbd>Cmd 0</kbd></span><span>Zoom the whole interface in, out or reset</span></li>
+              <li><span class="keys"><kbd>Ctrl L</kbd> / <kbd>Ctrl E</kbd></span><span>Primary (left) click on the keyboard-highlighted row/item (not the pointer) — same effect as <kbd>Enter</kbd> on any clickable thing; falls back to <kbd>Enter</kbd> when nothing is highlighted. In a focused terminal it passes through unchanged (shell clear / end-of-line)</span></li>
+              <li><span class="keys"><kbd>Ctrl R</kbd> / <kbd>Ctrl U</kbd></span><span>Secondary (right) click on the keyboard-highlighted item — opens its context menu. In a focused terminal it passes through unchanged (shell history search / kill-line)</span></li>
               <li><span class="keys"><kbd>Esc</kbd></span><span>Close Settings, modal dialogs and transient overlays</span></li>
             </ul>
           </article>
@@ -542,7 +551,7 @@ running 612 tests
             <ul>
               <li><span class="keys"><kbd>Cmd A</kbd></span><span>Check every file in both Unstaged and Staged</span></li>
               <li><span class="keys"><kbd>Cmd Enter</kbd></span><span>Stage checked unstaged files · focus Commit subject from Staged · commit with subject present</span></li>
-              <li><span class="keys"><kbd>Cmd L</kbd></span><span>Toggle All Commits ↔ Local Changes (Ctrl+L stays vim pane navigation)</span></li>
+              <li><span class="keys"><kbd>Cmd L</kbd></span><span>Toggle All Commits ↔ Local Changes (Ctrl+L is the pointer-click chord; Ctrl+Right keeps vim pane navigation)</span></li>
               <li><span class="keys"><kbd>Cmd K</kbd></span><span>Open Local Changes, check all Staged rows and focus the Commit subject</span></li>
               <li><span class="keys"><kbd>Cmd Option ←</kbd></span><span>From the Commit subject: jump to the first Unstaged row, or first Staged row when Unstaged is empty</span></li>
               <li><span class="keys"><kbd>Esc</kbd> in composer</span><span>Leave Commit subject, Description, Amend or Commit and focus the Unstaged/Staged list</span></li>
