@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "channel": "preview",
-  "version": "0.2.2-preview.89",
-  "tag": "preview-89",
-  "commit": "b0c49c2b00c44bed48bc415e5c87536d4e7c781a",
-  "build": "89",
-  "published_at": "2027-01-02T13:02:28Z",
+  "version": "0.2.2-preview.99",
+  "tag": "preview-99",
+  "commit": "5e000d26bcc8b7cd5a2f0609814a3479e2a979d4",
+  "build": "99",
+  "published_at": "2027-01-02T14:30:04Z",
   "assets": {
     "macos-aarch64": {
       "url": "https://nsdhso.github.io/git_client_website/downloads/GitClient-preview-macos-aarch64.zip",
-      "sha256": "0c0ea31e9e6506ba69e8cb4d1cabf76114fd3c37fded996143e4c6fbc9a2e084",
-      "size": 15111800
+      "sha256": "fd8e065291edbee5ff9f8bd2ca5bf2fca59c7f42046e1db1d71f695c7962a242",
+      "size": 15145518
     }
   }
 }
